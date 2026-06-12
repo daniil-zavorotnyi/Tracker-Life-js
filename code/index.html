@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracker-Life</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <main>
+            <div id="user-input">
+                <div id="add-training" class="div-center">
+                    <p>Дата: <input type="date" id="date"></p>
+                    <p>
+                        Длительность: 
+                        <input type="text" id="duration-hour" maxlength="3" style="width: 25px;" value="0" >:<input type="text" id="duration-minute" maxlength="2" style="width: 15px;" value="0">:<input type="text" id="duration-second" maxlength="2" style="width: 15px;" value="0"> (ччч : мм : сс)
+                    </p>
+                    <p>Километраж: <input type="number" id="km" placeholder="км"></p>
+                    <p>Pace: <span id="pace-output"> - мин/км</span></p>
+                    <p>
+                        Настроение/Качество:
+                        <select id="mood">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                        </select>
+                    </p>
+                    <p>
+                        Теги:
+                        <select id="tags">
+                            <option value="long">Длительная</option>
+                            <option value="interval">Интервалы</option>
+                            <option value="tempo">Темповая</option>
+                            <option value="easy">Легкий бег</option>
+                            <option value="another">Другое</option>
+                        </select>
+                    </p>
+                    <p>Заметка: <input type="text" id="note" required placeholder="заметка"></p>
+                    <button id="add-training-button">Добавить тренеровку</button>
+                </div>
+            </div>
+
+            <div id="error"></div>
+
+            <div id="empty-state"></div>
+
+            <div id="user-manipulation">
+                <a href="" download="trainingJSON.json" id="export-json-link" style="margin-right: 20px;">Экспорт JSON</a><!-- <a href="#" download="trainingExel.txt" id="export-csv-link" style="margin-right: 20px;">Экспорт .txt--> <!-- или csv --> </a><span>Импорт <input type="file" id="file-import"></span>
+            </div>
+
+            <div id="statisticAll" class="div-center">
+                <table id="result" border="1"></table>
+            </div>
+
+            <br>
+
+            <div id="filter-div">
+                Фильтрацыя по: 
+                <select id="filter-tags">
+                    <option value="all">Все</option>
+                    <option value="long">Длительная</option>
+                    <option value="interval">Интервалы</option>
+                    <option value="tempo">Темповая</option>
+                    <option value="easy">Легкий бег</option>
+                    <option value="another">Другое</option>
+                </select>
+                <select id="filter-mood">
+                    <option value="all">Все</option>
+                    <option value="1">Настроение/Качество: 1</option>
+                    <option value="2">Настроение/Качество: 2</option>
+                    <option value="3">Настроение/Качество: 3</option>
+                    <option value="4">Настроение/Качество: 4</option>
+                    <option value="5">Настроение/Качество: 5</option>
+                </select>
+                <button id="filter-button" >Фильтруй</button>
+            </div>
+            
+            <div id="search-div">
+                Search:
+                <input type="text" id="search-text">
+            </div>
+
+            <div id="favorite-div">
+                Favorite:
+                <input type="checkbox" id="favorite-button">
+            </div>
+
+            <div id="statistic" class="div-center">
+                <table id="statisticTable" border="1">
+
+                </table>
+            
+            <canvas id="chart-km"></canvas>
+            <canvas id="chart-mood"></canvas>
+            </div>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

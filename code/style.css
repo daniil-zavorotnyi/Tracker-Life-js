@@ -1,0 +1,55 @@
+:root {
+    --main-text-font: 25px;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+}
+
+p {
+    font-size: var(--main-text-font);
+}
+
+.container {
+    width: 1535px;
+    margin: 0 auto;
+}
+
+main {
+    background-color: rgb(237, 237, 237);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    border-radius: 25px;
+    width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+table {
+    font-size: var(--main-text-font);
+}
+
+canvas {
+    margin-top: 30px;
+}
+
+.favoriteToggle {
+    cursor: pointer;
+    user-select: none;
+}
+
+.not-selected-cursor {
+    cursor: pointer;
+    user-select: none;
+}
+
+#user-manipulation {
+    display: flex;
+    box-sizing: border-box;
+    width: 1200px;
+    height: 60px;
+    font-size: 25px;
+    font-weight: 600;
+    padding: 20px;
+    justify-content: flex-end;
+}
