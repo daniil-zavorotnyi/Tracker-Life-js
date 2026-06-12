@@ -9,7 +9,6 @@ let filterStates = {
     sortDirection: null
 };
 
-
 //chart.js
 let chartKm = null;
 let chartMood = null;
@@ -279,12 +278,8 @@ function renderTable(data){
 }
 
 function renderStats(data){
-    let statisticKm = 0;
     let statisticAmountOfTraining = data.length;
-    let statisticSumMood = 0;
-    let statisticAvgMood = 0;
-    let statisticSumSeconds = 0;
-    let statisticAvgPace = 0;
+    let statisticKm, statisticSumMood, statisticAvgMood, statisticSumSeconds, statisticAvgPace = 0;
 
     let ruseltStatisticTr = document.createElement("tr");
     let statisticKmTd = document.createElement("td");
@@ -310,6 +305,7 @@ function renderStats(data){
             <td>Средний pace</td>
             <td>Средние настроение</td>
         </tr>`;
+    
     statisticKmTd.textContent = statisticKm;
     statisticAmountOfTrainingTd.textContent = statisticAmountOfTraining;
     statisticAvgMoodTd.textContent = statisticAvgMood;
@@ -1041,6 +1037,7 @@ function initEventListeners(){//законьчить потом!!!!
     });
 });
 }
+
 
 initEventListeners();
 renderApp();
