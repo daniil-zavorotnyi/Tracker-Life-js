@@ -28,11 +28,11 @@ function loadFromStorage(){
 }
 
 function renderEmptyState(message) {
-     document.getElementById("empty-state").innerHTML =
+    document.getElementById("empty-state").innerHTML =
         `<p style="color:gray;">${message}</p>`;
     document.getElementById("statisticTable").innerHTML = "";
     document.getElementById("result").innerHTML = "";
-    // Удаляем графики
+
     if(chartKm){
         chartKm.destroy();
         chartKm = null;
@@ -42,6 +42,7 @@ function renderEmptyState(message) {
         chartMood.destroy();
         chartMood = null;
     }
+
     document.getElementById("statistic").style.display = "none";
 }
 
@@ -310,6 +311,7 @@ function renderStats(data){
     statisticAmountOfTrainingTd.textContent = statisticAmountOfTraining;
     statisticAvgMoodTd.textContent = statisticAvgMood;
     statisticAvgPaceTd.textContent = statisticAvgPace;
+
     ruseltStatisticTr.appendChild(statisticAmountOfTrainingTd);
     ruseltStatisticTr.appendChild(statisticKmTd);
     ruseltStatisticTr.appendChild(statisticAvgPaceTd);
@@ -409,6 +411,7 @@ function renderApp(){
         renderEmptyState("Нету тренеровок");
         return;
     }
+
     if (data.length == 0) {
         renderEmptyState("Нету фильтра под критерий");
         return;
@@ -467,10 +470,11 @@ function addTraining(){
         durationSecond.value = 0;
     }else {
         let errorOutput = null;
+        let errorDiv = document.getElementById("error");
         errorOutput = document.createElement("p");
         errorOutput.classList.add("error"); 
-        let errorDiv = document.getElementById("error");
         errorOutput.style.color = "red";
+
         if(Number(kmInput.value) < 0){
             errorOutput.textContent = " Error: Впишы км больше 0!";
         }else {
@@ -553,7 +557,6 @@ function startEdit(id){
 
 function saveEdit(){
     const userInput = document.getElementById("user-input");
-    
     const training = trackingRunArray.find(item => item.id === editingId);
     if (!training) return;
 
@@ -621,6 +624,7 @@ function saveEdit(){
         errorOutput.classList.add("error"); 
         let errorDiv = document.getElementById("error");
         errorOutput.style.color = "red";
+
         if(Number(kmEditInput.value) < 0){
             errorOutput.textContent = " Error: Впишы км больше 0!";
         }else {
@@ -685,8 +689,6 @@ function setSort(type){
     filterStates.sortType = type;
 
     renderApp();
-    
-    console.log(filterStates.sortType + " dir: " + filterStates.sortDirection);
 }
 
 function clearSort(){
@@ -790,33 +792,33 @@ function calculatePace(durationHourInputId, durationMinuteInputId, durationSecon
 }
 
 function getCalculatedPaceFromTime(durationHour, durationMinute, durationSecond, km){
-        let timeSecondsResult = parseInt(Number(durationSecond) + (Number(durationMinute) * 60) + (Number(durationHour) * 60 * 60));
+    let timeSecondsResult = parseInt(Number(durationSecond) + (Number(durationMinute) * 60) + (Number(durationHour) * 60 * 60));
 
-        let paceCalculated = timeSecondsResult / Number(km);
-        let paceCalculatedMinute = parseInt(paceCalculated / 60);
-        let paceCalculatedSeconds = parseInt(paceCalculated % 60);
+    let paceCalculated = timeSecondsResult / Number(km);
+    let paceCalculatedMinute = parseInt(paceCalculated / 60);
+    let paceCalculatedSeconds = parseInt(paceCalculated % 60);
 
-        let paceString = `${paceCalculatedMinute}:${paceCalculatedSeconds < 10 ? "0" + paceCalculatedSeconds : paceCalculatedSeconds}`;
+    let paceString = `${paceCalculatedMinute}:${paceCalculatedSeconds < 10 ? "0" + paceCalculatedSeconds : paceCalculatedSeconds}`;
 
-        if((Number(durationHour) != 0 || Number(durationMinute) != 0 || Number(durationSecond) != 0) && Number(km) > 0){
-            return `${paceString} мин/км`;
-        }else {
-            return ` - мин/км`;
-        }
+    if((Number(durationHour) != 0 || Number(durationMinute) != 0 || Number(durationSecond) != 0) && Number(km) > 0){
+        return `${paceString} мин/км`;
+    }else {
+        return ` - мин/км`;
+    }
 }
 
 function getCalculatedPaceFromSeconds(timeSecondsResult, km){
-        let paceCalculated = timeSecondsResult / Number(km);
-        let paceCalculatedMinute = parseInt(paceCalculated / 60);
-        let paceCalculatedSeconds = parseInt(paceCalculated % 60);
+    let paceCalculated = timeSecondsResult / Number(km);
+    let paceCalculatedMinute = parseInt(paceCalculated / 60);
+    let paceCalculatedSeconds = parseInt(paceCalculated % 60);
 
-        let paceString = `${paceCalculatedMinute}:${paceCalculatedSeconds < 10 ? "0" + paceCalculatedSeconds : paceCalculatedSeconds}`;
+    let paceString = `${paceCalculatedMinute}:${paceCalculatedSeconds < 10 ? "0" + paceCalculatedSeconds : paceCalculatedSeconds}`;
 
-        if(Number(timeSecondsResult) && Number(km) > 0){
-            return `${paceString} мин/км`;
-        }else {
-            return ` - мин/км`;
-        }
+    if(Number(timeSecondsResult) && Number(km) > 0){
+        return `${paceString} мин/км`;
+    }else {
+        return ` - мин/км`;
+    }
 }
 
 function getCalculatedTime(timeInSeconds){
@@ -824,11 +826,11 @@ function getCalculatedTime(timeInSeconds){
     let minuteCalculated = parseInt((timeInSeconds % 3600) / 60);
     let secondCalculated = parseInt(timeInSeconds % 60);
 
-        return {
-            hours: hourCalculated,
-            minutes: minuteCalculated,
-            seconds: secondCalculated
-        }
+    return {
+        hours: hourCalculated,
+        minutes: minuteCalculated,
+        seconds: secondCalculated
+    }
 }
 
 function getCalculatedTimeInSeconds(hours, minutes, seconds){
@@ -1037,7 +1039,6 @@ function initEventListeners(){//законьчить потом!!!!
     });
 });
 }
-
 
 initEventListeners();
 renderApp();
