@@ -48,128 +48,8 @@ function renderEmptyState(message) {
 
 function renderTable(data){
     let result = document.getElementById("result");
-    let sortIcon = filterStates.sortDirection == "asc" ? "<span style='font-size: 15px; color: #999999;'>▲</span>" : "<span style='font-size: 15px; color: #999999;'>▼</span>";
-
-    if(filterStates.sortType == "favorite"){
-        result.innerHTML = `
-        <tr>
-            <td class='not-selected-cursor'><span onclick="setSort('favorite')">Избр.`+ sortIcon + `</span><button onclick="clearSort()">×</button></td>
-            <td class='not-selected-cursor'><span onclick="setSort('date')">Дата</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('km')">Километраж</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('timeInSeconds')">Время</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('pace')">Pace</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('mood')">Настроение</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('tags')">Теги</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('note')">Заметка</span></td>
-            <td>Действия</td>
-        </tr>`;
-    }else if(filterStates.sortType == "date"){
-        result.innerHTML = `
-        <tr>
-            <td class='not-selected-cursor'><span onclick="setSort('favorite')">Избр.</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('date')">Дата`+ sortIcon + `</span><button onclick="clearSort()">×</button></td>
-            <td class='not-selected-cursor'><span onclick="setSort('km')">Километраж</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('timeInSeconds')">Время</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('pace')">Pace</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('mood')">Настроение</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('tags')">Теги</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('note')">Заметка</span></td>
-            <td>Действия</td>
-        </tr>`;
-    }else if(filterStates.sortType == "km"){
-        result.innerHTML = `
-        <tr>
-            <td class='not-selected-cursor'><span onclick="setSort('favorite')">Избр.</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('date')">Дата</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('km')">Километраж`+ sortIcon + `</span><button onclick="clearSort()">×</button></td>
-            <td class='not-selected-cursor'><span onclick="setSort('timeInSeconds')">Время</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('pace')">Pace</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('mood')">Настроение</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('tags')">Теги</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('note')">Заметка</span></td>
-            <td>Действия</td>
-        </tr>`;
-    }else if(filterStates.sortType == "mood"){
-        result.innerHTML = `
-        <tr>
-            <td class='not-selected-cursor'><span onclick="setSort('favorite')">Избр.</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('date')">Дата</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('km')">Километраж</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('timeInSeconds')">Время</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('pace')">Pace</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('mood')">Настроение`+ sortIcon + `</span><button onclick="clearSort()">×</button></td>
-            <td class='not-selected-cursor'><span onclick="setSort('tags')">Теги</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('note')">Заметка</span></td>
-            <td>Действия</td>
-        </tr>`;
-    }else if(filterStates.sortType == "tags"){
-        result.innerHTML = `
-        <tr>
-            <td class='not-selected-cursor'><span onclick="setSort('favorite')">Избр.</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('date')">Дата</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('km')">Километраж</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('timeInSeconds')">Время</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('pace')">Pace</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('mood')">Настроение</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('tags')">Теги`+ sortIcon + `</span><button onclick="clearSort()">×</button></td>
-            <td class='not-selected-cursor'><span onclick="setSort('note')">Заметка</span></td>
-            <td>Действия</td>
-        </tr>`;
-    }else if(filterStates.sortType == "note"){
-        result.innerHTML = `
-        <tr>
-            <td class='not-selected-cursor'><span onclick="setSort('favorite')">Избр.</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('date')">Дата</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('km')">Километраж</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('timeInSeconds')">Время</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('pace')">Pace</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('mood')">Настроение</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('tags')">Теги</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('note')">Заметка`+ sortIcon + `</span><button onclick="clearSort()">×</button></td>
-            <td>Действия</td>
-        </tr>`;
-    }else if(filterStates.sortType == "pace"){
-        result.innerHTML = `
-        <tr>
-            <td class='not-selected-cursor'><span onclick="setSort('favorite')">Избр.</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('date')">Дата</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('km')">Километраж</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('timeInSeconds')">Время</span></td>
-           <td class='not-selected-cursor'><span onclick="setSort('pace')">Pace`+ sortIcon + `</span><button onclick="clearSort()">×</button></td>
-            <td class='not-selected-cursor'><span onclick="setSort('mood')">Настроение</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('tags')">Теги</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('note')">Заметка</span></td>
-            <td>Действия</td>
-        </tr>`;
-    }else if(filterStates.sortType == "timeInSeconds"){
-        result.innerHTML = `
-        <tr>
-            <td class='not-selected-cursor'><span onclick="setSort('favorite')">Избр.</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('date')">Дата</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('km')">Километраж</span></td>
-           <td class='not-selected-cursor'><span onclick="setSort('timeInSeconds')">Время`+ sortIcon + `</span><button onclick="clearSort()">×</button></td>
-            <td class='not-selected-cursor'><span onclick="setSort('pace')">Pace</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('mood')">Настроение</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('tags')">Теги</span></td>
-           <td class='not-selected-cursor'><span onclick="setSort('note')">Заметка</span></td>
-            <td>Действия</td>
-        </tr>`;
-    }else {
-        result.innerHTML = `
-        <tr>
-            <td class='not-selected-cursor'><span onclick="setSort('favorite')">Избр.</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('date')">Дата</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('km')">Километраж</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('timeInSeconds')">Время</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('pace')">Pace</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('mood')">Настроение</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('tags')">Теги</span></td>
-            <td class='not-selected-cursor'><span onclick="setSort('note')">Заметка</span></td>
-            <td>Действия</td>
-        </tr>`;
-    }
-    //<button onclick="clearSort()">×</button> ▼ ▲
-
+    result.innerHTML = renderHeader();
+    
     for (let i = 0; i < data.length; i++) {
         let ruseltTr = document.createElement("tr");
         let favoriteTd = document.createElement("td");
@@ -276,6 +156,47 @@ function renderTable(data){
 
         result.appendChild(ruseltTr);
     }
+}
+
+function renderHeader(){
+    let header = "";
+    
+    let sortIcon = filterStates.sortDirection == "asc" ? "<span style='font-size: 15px; color: #999999;'>▲</span>" : "<span style='font-size: 15px; color: #999999;'>▼</span>";
+    let buttonClearSort = `<button onclick="clearSort()">×</button>`;
+    let sortControls = `${sortIcon}${buttonClearSort}`;
+
+    const sortTypeNameColumnStandard = {
+        favorite: `<span onclick="setSort('favorite')">Избр.</span>`,
+        date: `<span onclick="setSort('date')">Дата</span>`,
+        km: `<span onclick="setSort('km')">Километраж</span>`,
+        timeInSeconds: `<span onclick="setSort('timeInSeconds')">Время</span>`,
+        pace: `<span onclick="setSort('pace')">Pace</span>`,
+        mood: `<span onclick="setSort('mood')">Настроение</span>`,
+        tags: `<span onclick="setSort('tags')">Теги</span>`,
+        note: `<span onclick="setSort('note')">Заметка</span>`
+    }
+
+    let sortTypeNameColumnModifed = {
+        ...sortTypeNameColumnStandard
+    }
+
+    if (sortTypeNameColumnModifed[filterStates.sortType]) {
+        sortTypeNameColumnModifed[filterStates.sortType] += sortControls;
+    }
+
+    header = `<tr>
+            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.favorite}</td>
+            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.date}</td>
+            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.km}</td>
+            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.timeInSeconds}</td>
+            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.pace}</td>
+            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.mood}</td>
+            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.tags}</td>
+            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.note}</td>
+            <td>Действия</td>
+        </tr>`;
+
+    return header;
 }
 
 function renderStats(data){
@@ -949,6 +870,52 @@ function exportTrainingJSON(){
     exportLinkJSONElement.href = url;
 }
 
+function initEventListeners(){//законьчить потом!!!!
+    let importFile = document.getElementById("file-import")
+    document.getElementById("add-training-button").addEventListener("click", addTraining);
+    document.getElementById("filter-button").addEventListener("click", setFilter);
+    document.getElementById("search-text").addEventListener("input", setSearch);
+    document.getElementById("search-text").addEventListener("change", setSearch);
+    ["duration-hour", "duration-minute", "duration-second", "km"].forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+            calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output');
+        });
+    });
+    document.getElementById("export-json-link").addEventListener("click", exportTrainingJSON);
+    importFile.addEventListener('change', () => {
+    const file = importFile.files[0];
+    const reader = new FileReader();
+    let importFileOutput = null;
+
+    if(file){
+        reader.readAsText(file);
+    }
+
+    reader.addEventListener("load", () => {
+        importFileOutput =  reader.result;
+        let importFileArray = JSON.parse(importFileOutput);
+        for (let i = 0; i < importFileArray.length; i++) {
+            let isId = false;
+            for (let j = 0; j < trackingRunArray.length; j++) {
+                if(importFileArray[i].id == trackingRunArray[j].id){
+                    isId = true;
+                    break;
+                }
+            }
+            if(!isId){
+                trackingRunArray.push(importFileArray[i]);
+            }
+        }
+        renderApp();
+        saveToStorage();
+    });
+});
+}
+
+initEventListeners();
+renderApp();
+
+
 ///Оставить!!!! Экспорт файла любого или csv
 // function exportTrainingCSV(){ 
 //     let exportTrainingArray = trackingRunArray;
@@ -997,49 +964,3 @@ function exportTrainingJSON(){
 //     exportLinkCSVElement.href = urlExel;
 // }
 //document.getElementById("export-csv-link").addEventListener("click", exportTrainingCSV);
-
-function initEventListeners(){//законьчить потом!!!!
-    let importFile = document.getElementById("file-import")
-    document.getElementById("add-training-button").addEventListener("click", addTraining);
-    document.getElementById("filter-button").addEventListener("click", setFilter);
-    document.getElementById("search-text").addEventListener("input", setSearch);
-    document.getElementById("search-text").addEventListener("change", setSearch);
-    ["duration-hour", "duration-minute", "duration-second", "km"].forEach(id => {
-        document.getElementById(id).addEventListener("input", () => {
-            calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output');
-        });
-    });
-    document.getElementById("export-json-link").addEventListener("click", exportTrainingJSON);
-    importFile.addEventListener('change', () => {
-    const file = importFile.files[0];
-    const reader = new FileReader();
-    let importFileOutput = null;
-
-    if(file){
-        reader.readAsText(file);
-    }
-
-    reader.addEventListener("load", () => {
-        importFileOutput =  reader.result;
-        let importFileArray = JSON.parse(importFileOutput);
-        for (let i = 0; i < importFileArray.length; i++) {
-            let isId = false;
-            for (let j = 0; j < trackingRunArray.length; j++) {
-                if(importFileArray[i].id == trackingRunArray[j].id){
-                    isId = true;
-                    break;
-                }
-            }
-            if(!isId){
-                trackingRunArray.push(importFileArray[i]);
-            }
-        }
-        renderApp();
-        saveToStorage();
-    });
-});
-}
-
-initEventListeners();
-renderApp();
-
