@@ -182,7 +182,11 @@ function renderRow(data, i){
 
 function renderStats(data){
     let statisticAmountOfTraining = data.length;
-    let statisticKm, statisticSumMood, statisticAvgMood, statisticSumSeconds, statisticAvgPace = 0;
+    let statisticKm = 0;
+    let statisticSumMood = 0;
+    let statisticAvgMood = 0;
+    let statisticSumSeconds = 0;
+    let statisticAvgPace = 0;
 
     let ruseltStatisticTr = document.createElement("tr");
     let statisticKmTd = document.createElement("td");
