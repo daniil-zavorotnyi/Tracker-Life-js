@@ -31,7 +31,7 @@ function renderEmptyState(message) {
     document.getElementById("empty-state").innerHTML =
         `<p style="color:gray;">${message}</p>`;
     document.getElementById("statisticTable").innerHTML = "";
-    document.getElementById("result").innerHTML = "";
+    document.getElementById("statistic-table").innerHTML = "";
 
     if(chartKm){
         chartKm.destroy();
@@ -47,120 +47,17 @@ function renderEmptyState(message) {
 }
 
 function renderTable(data){
-    let result = document.getElementById("result");
-    result.innerHTML = renderHeader();
+    const headerTable = document.getElementById("statistic-table");
+    headerTable.innerHTML = renderHeader();
     
     for (let i = 0; i < data.length; i++) {
-        let ruseltTr = document.createElement("tr");
-        let favoriteTd = document.createElement("td");
-        let dateTd = document.createElement("td");
-        let kmTd = document.createElement("td");
-        let durationTd = document.createElement("td");
-        let paceTd = document.createElement("td");
-        let moodTd = document.createElement("td");
-        let tagsTd = document.createElement("td");
-        let noteTd = document.createElement("td");
-        let actionDeleteTd = document.createElement("td");
-
-        let actionDeleteButton = document.createElement("button");
-        actionDeleteButton.textContent = "Удалить";
-        actionDeleteButton.setAttribute("onclick", `deleteTraining(${data[i].id})`);
-        actionDeleteButton.style.margin = "5px";
-
-        let actionEditButton = document.createElement("button");
-        actionEditButton.textContent = "Изменить";
-        actionEditButton.setAttribute("onclick", `startEdit(${data[i].id})`);
-        actionEditButton.style.margin = "5px";
-
-        if(data[i].favorite){
-            favoriteTd.textContent = "⭐";
-        }else {
-            favoriteTd.textContent = "☆";
-        }
-        
-        favoriteTd.setAttribute("onclick", `toggleFavorite(${data[i].id})`);
-        favoriteTd.setAttribute("class", `not-selected-cursor`);
-
-        dateTd.textContent = data[i].date;
-        kmTd.textContent = data[i].km;
-        moodTd.textContent = data[i].mood;
-
-        let time = getCalculatedTime(data[i].timeInSeconds);
-
-        let hourCalculated = time.hours;
-        let minuteCalculated = time.minutes;
-        let secondCalculated = time.seconds;
-
-        let minuteOutput = minuteCalculated < 10 ? "0" + minuteCalculated : minuteCalculated;
-        let secondOutput = secondCalculated < 10 ? "0" + secondCalculated : secondCalculated;
-
-        if(hourCalculated == 0){
-            durationTd.textContent = `${minuteOutput}:${secondOutput}`;
-        }else {
-            durationTd.textContent = `${hourCalculated}:${minuteOutput}:${secondOutput}`;
-        }
-
-        paceTd.textContent = getCalculatedPaceFromSeconds(data[i].timeInSeconds, data[i].km);
-
-        switch(data[i].mood){
-            case 1:
-                moodTd.style.backgroundColor = "red";
-            break;
-            case 2:
-                moodTd.style.backgroundColor = "orange";
-            break;
-            case 3:
-                moodTd.style.backgroundColor = "yellow";
-            break;
-            case 4:
-                moodTd.style.backgroundColor = "greenyellow";
-            break;
-            case 5:
-                moodTd.style.backgroundColor = "green";
-            break;
-
-        }
-
-        switch(data[i].tags){
-            case "long":
-                tagsTd.textContent = "Длительная";
-            break;
-            case "interval":
-                tagsTd.textContent = "Интервальная";
-            break;
-            case "tempo":
-                tagsTd.textContent = "Темповая";
-            break;
-            case "easy":    
-                tagsTd.textContent = "Легкий бег";
-            break;
-            case "another":
-                tagsTd.textContent = "Другое";
-            break;
-
-        }
-        
-        noteTd.textContent = data[i].note !== "" ? data[i].note : "Опис. отсут.";
-
-        ruseltTr.appendChild(favoriteTd);
-        ruseltTr.appendChild(dateTd);
-        ruseltTr.appendChild(kmTd);
-        ruseltTr.appendChild(durationTd);
-        ruseltTr.appendChild(paceTd);
-        ruseltTr.appendChild(moodTd);
-        ruseltTr.appendChild(tagsTd);
-        ruseltTr.appendChild(noteTd);
-        ruseltTr.appendChild(actionDeleteTd);
-        actionDeleteTd.appendChild(actionDeleteButton);
-        actionDeleteTd.appendChild(actionEditButton);
-
-        result.appendChild(ruseltTr);
+        renderRow(data, i)
     }
 }
 
 function renderHeader(){
-    let header = "";
-    
+    let headerText = "";
+
     let sortIcon = filterStates.sortDirection == "asc" ? "<span style='font-size: 15px; color: #999999;'>▲</span>" : "<span style='font-size: 15px; color: #999999;'>▼</span>";
     let buttonClearSort = `<button onclick="clearSort()">×</button>`;
     let sortControls = `${sortIcon}${buttonClearSort}`;
@@ -184,7 +81,7 @@ function renderHeader(){
         sortTypeNameColumnModifed[filterStates.sortType] += sortControls;
     }
 
-    header = `<tr>
+    headerText = `<tr>
             <td class='not-selected-cursor'>${sortTypeNameColumnModifed.favorite}</td>
             <td class='not-selected-cursor'>${sortTypeNameColumnModifed.date}</td>
             <td class='not-selected-cursor'>${sortTypeNameColumnModifed.km}</td>
@@ -196,7 +93,91 @@ function renderHeader(){
             <td>Действия</td>
         </tr>`;
 
-    return header;
+    return headerText;
+}
+
+function renderRow(data, i){
+    const headerTable = document.getElementById("statistic-table");
+    const tableTr = document.createElement("tr");
+
+    const tableAllTd = {
+        favoriteTd: document.createElement("td"),
+        dateTd: document.createElement("td"),
+        kmTd: document.createElement("td"),
+        durationTd: document.createElement("td"),
+        paceTd: document.createElement("td"),
+        moodTd: document.createElement("td"),
+        tagsTd: document.createElement("td"),
+        noteTd: document.createElement("td"),
+        actionDeleteTd: document.createElement("td")
+    }
+
+    let allTdName = ["favoriteTd", "dateTd", "kmTd", "durationTd", "paceTd", "moodTd", "tagsTd", "noteTd", "actionDeleteTd"];
+
+    const actionDeleteButton = document.createElement("button");
+    actionDeleteButton.textContent = "Удалить";
+    actionDeleteButton.setAttribute("onclick", `deleteTraining(${data[i].id})`);
+    actionDeleteButton.style.margin = "5px";
+
+    const actionEditButton = document.createElement("button");
+    actionEditButton.textContent = "Изменить";
+    actionEditButton.setAttribute("onclick", `startEdit(${data[i].id})`);
+    actionEditButton.style.margin = "5px";
+
+    tableAllTd.favoriteTd.textContent = data[i].favorite ? "⭐": "☆";
+        
+    tableAllTd.favoriteTd.setAttribute("onclick", `toggleFavorite(${data[i].id})`);
+    tableAllTd.favoriteTd.setAttribute("class", `not-selected-cursor`);
+
+    tableAllTd.dateTd.textContent = data[i].date;
+    tableAllTd.kmTd.textContent = data[i].km;
+    tableAllTd.moodTd.textContent = data[i].mood;
+
+    const time = getCalculatedTime(data[i].timeInSeconds);
+
+    let hourCalculated = time.hours;
+    let minuteCalculated = time.minutes;
+    let secondCalculated = time.seconds;
+
+    let minuteOutput = minuteCalculated < 10 ? "0" + minuteCalculated : minuteCalculated;
+    let secondOutput = secondCalculated < 10 ? "0" + secondCalculated : secondCalculated;
+
+    tableAllTd.durationTd.textContent = hourCalculated == 0 ? `${minuteOutput}:${secondOutput}` : `${hourCalculated}:${minuteOutput}:${secondOutput}`;
+
+    tableAllTd.paceTd.textContent = getCalculatedPaceFromSeconds(data[i].timeInSeconds, data[i].km);
+
+    switch(data[i].mood){
+        case 1:
+            tableAllTd.oodTd.style.backgroundColor = "red";
+        break;
+        case 2:
+            tableAllTd.moodTd.style.backgroundColor = "orange";
+        break;
+        case 3:
+            tableAllTd.moodTd.style.backgroundColor = "yellow";
+        break;
+        case 4:
+            tableAllTd.moodTd.style.backgroundColor = "greenyellow";
+        break;
+        case 5:
+            tableAllTd.moodTd.style.backgroundColor = "green";
+        break;
+    }
+
+    if(data[i].tags){
+        tableAllTd.tagsTd.textContent = typeOfRun[data[i].tags];
+    }
+        
+    tableAllTd.noteTd.textContent = data[i].note !== "" ? data[i].note : "Опис. отсут.";
+
+    allTdName.forEach((item)=> {
+        tableTr.appendChild(tableAllTd[item]);
+    });
+
+    tableAllTd.actionDeleteTd.appendChild(actionDeleteButton);
+    tableAllTd.actionDeleteTd.appendChild(actionEditButton);
+
+    headerTable.appendChild(tableTr);
 }
 
 function renderStats(data){
