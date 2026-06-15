@@ -181,48 +181,63 @@ function renderRow(data, i){
 }
 
 function renderStats(data){
-    let statisticAmountOfTraining = data.length;
-    let statisticKm = 0;
-    let statisticSumMood = 0;
-    let statisticAvgMood = 0;
-    let statisticSumSeconds = 0;
-    let statisticAvgPace = 0;
+    const statisticTable = document.getElementById("statisticTable");
+    const stats = calculateStats(data);
 
-    let ruseltStatisticTr = document.createElement("tr");
-    let statisticKmTd = document.createElement("td");
-    let statisticAmountOfTrainingTd = document.createElement("td");
-    let statisticAvgMoodTd = document.createElement("td");
-    let statisticAvgPaceTd = document.createElement("td");
+    statisticTable.innerHTML = renderStatsHeader();
+    statisticTable.appendChild(renderStatsRow(stats));
+}
 
-    for (let i = 0; i < data.length; i++) {
-        statisticKm += data[i].km;
-        statisticSumMood += data[i].mood;
-        statisticSumSeconds += data[i].timeInSeconds;
-    }
-    
-    statisticAvgMood = data.length > 0 ? (statisticSumMood / data.length).toFixed(2) : 0;
-
-    statisticAvgPace = getCalculatedPaceFromSeconds(statisticSumSeconds, statisticKm);
-    
-    let statisticTable = document.getElementById("statisticTable");
-    statisticTable.innerHTML = `
+function renderStatsHeader(){
+    return `
         <tr id="statisticTr">
             <td>Количество тренеровок</td>
             <td>Всего км</td>
             <td>Средний pace</td>
             <td>Средние настроение</td>
         </tr>`;
-    
-    statisticKmTd.textContent = statisticKm;
-    statisticAmountOfTrainingTd.textContent = statisticAmountOfTraining;
-    statisticAvgMoodTd.textContent = statisticAvgMood;
-    statisticAvgPaceTd.textContent = statisticAvgPace;
+}
+
+function renderStatsRow(stats){
+    const ruseltStatisticTr = document.createElement("tr");
+    const statisticKmTd = document.createElement("td");
+    const statisticAmountOfTrainingTd = document.createElement("td");
+    const statisticAvgMoodTd = document.createElement("td");
+    const statisticAvgPaceTd = document.createElement("td");
+
+    statisticKmTd.textContent = stats.statisticKm;
+    statisticAmountOfTrainingTd.textContent = stats.statisticAmountOfTraining;
+    statisticAvgMoodTd.textContent = stats.statisticAvgMood;
+    statisticAvgPaceTd.textContent = stats.statisticAvgPace;
 
     ruseltStatisticTr.appendChild(statisticAmountOfTrainingTd);
     ruseltStatisticTr.appendChild(statisticKmTd);
     ruseltStatisticTr.appendChild(statisticAvgPaceTd);
     ruseltStatisticTr.appendChild(statisticAvgMoodTd);
-    statisticTable.appendChild(ruseltStatisticTr);  
+    return ruseltStatisticTr;
+}
+
+function calculateStats(data){
+    let statisticState = {
+        statisticAmountOfTraining: data.length,
+        statisticKm: 0,
+        statisticAvgMood: 0,
+        statisticAvgPace: null
+    }
+
+    let statisticSumSeconds = 0;
+    let statisticSumMood = 0;
+
+    data.forEach((item) => {
+        statisticState.statisticKm += item.km;
+        statisticSumMood += item.mood;
+        statisticSumSeconds += item.timeInSeconds;
+    });
+
+    statisticState.statisticAvgMood = data.length > 0 ? (statisticSumMood / data.length).toFixed(2) : 0;
+    statisticState.statisticAvgPace = getCalculatedPaceFromSeconds(statisticSumSeconds, statisticState.statisticKm)
+    
+    return statisticState;
 }
 
 function renderCharts(data){
