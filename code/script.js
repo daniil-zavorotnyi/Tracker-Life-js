@@ -371,13 +371,7 @@ function addTraining(){
         saveToStorage();
         renderApp();
         
-        // dateInput.value = '';
-        // kmInput.value = '';
-        // moodInput.value = 1;
-        // noteInput.value = '';
-        // durationHour.value = 0;
-        // durationMinute.value = 0;
-        // durationSecond.value = 0;
+        resetInputs();
     }else {
         let errorOutput = null;
         let errorDiv = document.getElementById("error");
@@ -415,6 +409,16 @@ function getTrainingData(){
         tags, 
         timeInSeconds
     }
+}
+
+function resetInputs(){
+    document.getElementById("date").value = '';
+    document.getElementById("km").value = '';
+    document.getElementById("mood").value = 1;
+    document.getElementById("note").value = '';
+    document.getElementById("duration-hour").value = 0;
+    document.getElementById("duration-minute").value = 0;
+    document.getElementById("duration-second").value = 0;
 }
 
 function deleteTraining(id){
