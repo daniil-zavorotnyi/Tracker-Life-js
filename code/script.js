@@ -352,21 +352,7 @@ function addTraining(){
     errorOutputDate.forEach(error => error.remove());
     
     if(data.date != '' && data.km > 0 && data.tags != ''){
-        trackingRunArray.push(
-            {
-            id: Date.now(),
-            date: data.date,
-            timeInSeconds: data.timeInSeconds,
-            km: data.km,
-            mood: data.mood,
-            note: data.note,
-            tags: data.tags,
-            favorite: false
-            }
-        );
-        trackingRunArray.sort((a, b) => 
-            new Date(a.date) - new Date(b.date)
-        );
+        addTrainingToArray(data);
 
         saveToStorage();
         renderApp();
@@ -409,6 +395,19 @@ function getTrainingData(){
         tags, 
         timeInSeconds
     }
+}
+
+function addTrainingToArray(data){
+    trackingRunArray.push(
+        {
+            ...data,
+            favorite: false
+        }
+    );
+
+    trackingRunArray.sort((a, b) => 
+        new Date(a.date) - new Date(b.date)
+    );
 }
 
 function resetInputs(){
