@@ -12,6 +12,7 @@ let filterStates = {
 //chart.js
 let chartKm = null;
 let chartMood = null;
+
 let editingId = null;
 
 loadFromStorage();
@@ -439,13 +440,19 @@ function deleteTraining(id){
 }
 
 function startEdit(id){
-    const userInput = document.getElementById("user-input");
-    
+    editingId = id;
+
     const training = trackingRunArray.find(item => item.id === id);
     if (!training) return;
 
-    editingId = id;
+    showEditForm();
 
+    const editData = getEditInputs();
+    fillEditInputs(editData, training);
+}
+
+function showEditForm(){
+    const userInput = document.getElementById("user-input");
     userInput.innerHTML = `<div id="user-input">
                 <div id="add-training" class="div-center">
                     <p>Дата: <input type="date" id="edit-date"></p>
@@ -480,27 +487,32 @@ function startEdit(id){
                     <button onclick="saveEdit()">Сохранить тренеровку</button>
                 </div>
             </div>`;
-    let dateEditInput = document.getElementById("edit-date");
-    let kmEditInput = document.getElementById("edit-km");
-    let moodEditInput = document.getElementById("edit-mood");
-    let noteEditInput = document.getElementById("edit-note");
-    let tagsEditInput = document.getElementById("edit-tags");
-    let durationHourEditInput = document.getElementById("edit-duration-hour");
-    let durationMinuteEditInput = document.getElementById("edit-duration-minute");
-    let durationSecondEditInput = document.getElementById("edit-duration-second");
-    let paceEditSpan = document.getElementById("edit-pace-output");
+}
 
-    dateEditInput.value = training.date;
-    kmEditInput.value = training.km;
-    moodEditInput.value = training.mood;
-    noteEditInput.value = training.note;
-    tagsEditInput.value = training.tags;
+function getEditInputs(){
+    return {
+        date: document.getElementById("edit-date"),
+        km: document.getElementById("edit-km"),
+        mood: document.getElementById("edit-mood"),
+        note: document.getElementById("edit-note"),
+        tags: document.getElementById("edit-tags"),
+        durationHour: document.getElementById("edit-duration-hour"),
+        durationMinute: document.getElementById("edit-duration-minute"),
+        durationSecond: document.getElementById("edit-duration-second"),
+    }
+}
 
-    let time = getCalculatedTime(training.timeInSeconds);
+function fillEditInputs(editData, training){
+    const time = getCalculatedTime(training.timeInSeconds)
 
-    durationHourEditInput.value = time.hours;
-    durationMinuteEditInput.value = time.minutes;
-    durationSecondEditInput.value = time.seconds;
+    editData.date.value = training.date;
+    editData.km.value = training.km;
+    editData.mood.value = training.mood;
+    editData.note.value = training.note;
+    editData.tags.value = training.tags;
+    editData.durationHour.value = time.hours;
+    editData.durationMinute.value = time.minutes;
+    editData.durationSecond.value = time.seconds;
 }
 
 function saveEdit(){
