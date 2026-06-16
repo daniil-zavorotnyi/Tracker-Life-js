@@ -148,7 +148,7 @@ function renderRow(data, i){
 
     switch(data[i].mood){
         case 1:
-            tableAllTd.oodTd.style.backgroundColor = "red";
+            tableAllTd.moodTd.style.backgroundColor = "red";
         break;
         case 2:
             tableAllTd.moodTd.style.backgroundColor = "orange";
@@ -347,31 +347,17 @@ function renderApp(){
 
 function addTraining(){  
     let data = getTrainingData();
+    let error = validateTraining(data);
 
-    let errorOutputDate = document.querySelectorAll("p.error");
-    errorOutputDate.forEach(error => error.remove());
-    
-    if(data.date != '' && data.km > 0 && data.tags != ''){
-        addTrainingToArray(data);
-
-        saveToStorage();
-        renderApp();
-        
-        resetInputs();
-    }else {
-        let errorOutput = null;
-        let errorDiv = document.getElementById("error");
-        errorOutput = document.createElement("p");
-        errorOutput.classList.add("error"); 
-        errorOutput.style.color = "red";
-
-        if(Number(kmInput.value) < 0){
-            errorOutput.textContent = " Error: Впишы км больше 0!";
-        }else {
-            errorOutput.textContent = "Error: Впиши даные!";
-        }
-        errorDiv.appendChild(errorOutput);
+    if(error){
+        showError(error);
+        return;
     }
+
+    addTrainingToArray(data);
+    saveToStorage();
+    renderApp();
+    resetInputs();
 }
 
 function getTrainingData(){
@@ -408,6 +394,31 @@ function addTrainingToArray(data){
     trackingRunArray.sort((a, b) => 
         new Date(a.date) - new Date(b.date)
     );
+}
+
+function validateTraining(data){
+    if(data.date == ''){  
+        return " Error: Выбери дату!";
+    }
+    if(data.timeInSeconds <= 0){
+        return " Error: Впишы время";
+    }
+    if(data.km <= 0 ||  !data.km){
+        return" Error: Впишы км больше 0!";
+    }
+    
+    return null;
+}
+
+function showError(message){
+    const errorDiv = document.getElementById("error");
+
+    const errorOutput = document.createElement("p");
+    errorOutput.classList.add("error"); 
+    errorOutput.textContent = message;
+
+    errorDiv.innerHTML = "";
+    errorDiv.appendChild(errorOutput);
 }
 
 function resetInputs(){
