@@ -346,32 +346,21 @@ function renderApp(){
 }
 
 function addTraining(){  
-    let fileteDiv = document.getElementById("filter-div");
-    let dateInput = document.getElementById("date");
-    let kmInput = document.getElementById("km");
-    let moodInput = document.getElementById("mood");
-    let noteInput = document.getElementById("note");
-    let tagsInput = document.getElementById("tags");
-
-    let durationHour = document.getElementById("duration-hour");
-    let durationMinute = document.getElementById("duration-minute");
-    let durationSecond = document.getElementById("duration-second");
-
-    let timeSecondsResult = getCalculatedTimeInSeconds(durationHour.value, durationMinute.value, durationSecond.value);
+    let data = getTrainingData();
 
     let errorOutputDate = document.querySelectorAll("p.error");
     errorOutputDate.forEach(error => error.remove());
     
-    if(dateInput.value != '' && Number(kmInput.value) > 0 && tagsInput.value.trim() != '' && moodInput.value !== ""){
+    if(data.date != '' && data.km > 0 && data.tags != ''){
         trackingRunArray.push(
             {
             id: Date.now(),
-            date: dateInput.value,
-            timeInSeconds: timeSecondsResult,
-            km: Number(kmInput.value),
-            mood: Number(moodInput.value),
-            note: noteInput.value,
-            tags: tagsInput.value,
+            date: data.date,
+            timeInSeconds: data.timeInSeconds,
+            km: data.km,
+            mood: data.mood,
+            note: data.note,
+            tags: data.tags,
             favorite: false
             }
         );
@@ -382,13 +371,13 @@ function addTraining(){
         saveToStorage();
         renderApp();
         
-        dateInput.value = '';
-        kmInput.value = '';
-        moodInput.value = 1;
-        noteInput.value = '';
-        durationHour.value = 0;
-        durationMinute.value = 0;
-        durationSecond.value = 0;
+        // dateInput.value = '';
+        // kmInput.value = '';
+        // moodInput.value = 1;
+        // noteInput.value = '';
+        // durationHour.value = 0;
+        // durationMinute.value = 0;
+        // durationSecond.value = 0;
     }else {
         let errorOutput = null;
         let errorDiv = document.getElementById("error");
@@ -402,6 +391,29 @@ function addTraining(){
             errorOutput.textContent = "Error: Впиши даные!";
         }
         errorDiv.appendChild(errorOutput);
+    }
+}
+
+function getTrainingData(){
+    let date = document.getElementById("date").value;
+    let km = Number(document.getElementById("km").value);
+    let mood = Number(document.getElementById("mood").value);
+    let note = document.getElementById("note").value;
+    let tags = document.getElementById("tags").value;
+
+    let durationHour = Number(document.getElementById("duration-hour").value);
+    let durationMinute = Number(document.getElementById("duration-minute").value);
+    let durationSecond = Number(document.getElementById("duration-second").value);
+
+    let timeInSeconds = getCalculatedTimeInSeconds(durationHour, durationMinute, durationSecond);
+
+    return {
+        date,
+        km,
+        mood,
+        note, 
+        tags, 
+        timeInSeconds
     }
 }
 
