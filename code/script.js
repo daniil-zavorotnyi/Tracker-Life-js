@@ -386,6 +386,7 @@ function getTrainingData(){
 function addTrainingToArray(data){
     trackingRunArray.push(
         {
+            id: Date.now(),
             ...data,
             favorite: false
         }
