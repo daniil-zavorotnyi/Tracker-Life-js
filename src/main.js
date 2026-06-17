@@ -1,30 +1,11 @@
-import { renderCharts } from "./chartGraf.js";
+import { renderCharts, chartKm, chartMood } from "./chartGraf.js";
+import { loadFromStorage, saveToStorage } from "./storage.js";
+import states from "./state.js";
+import { startEdit, saveEdit, cancelEdit } from "./edit.js"; 
+import { renderTable, renderHeader, renderRow } from "./table.js"; 
 
-let trackingRunArray = [];
-
-let filterStates = {
-    tags: "all",
-    mood: "all",
-    search: null,
-    favoritesOnly: false,
-    sortType: null,
-    sortDirection: null
-};
-
-let editingId = null;
 
 loadFromStorage();
-
-function saveToStorage(){
-    localStorage.setItem("runs", JSON.stringify(trackingRunArray));
-}
-
-function loadFromStorage(){
-    let data = localStorage.getItem("runs");
-    if(data){
-        trackingRunArray = JSON.parse(data);
-    }   
-}
 
 function renderEmptyState(message) {
     document.getElementById("empty-state").innerHTML =
@@ -43,140 +24,6 @@ function renderEmptyState(message) {
     }
 
     document.getElementById("statistic").style.display = "none";
-}
-
-function renderTable(data){
-    const headerTable = document.getElementById("statistic-table");
-    headerTable.innerHTML = renderHeader();
-    
-    for (let i = 0; i < data.length; i++) {
-        renderRow(data, i)
-    }
-}
-
-function renderHeader(){
-    let headerText = "";
-
-    let sortIcon = filterStates.sortDirection == "asc" ? "<span style='font-size: 15px; color: #999999;'>▲</span>" : "<span style='font-size: 15px; color: #999999;'>▼</span>";
-    let buttonClearSort = `<button onclick="clearSort()">×</button>`;
-    let sortControls = `${sortIcon}${buttonClearSort}`;
-
-    const sortTypeNameColumnStandard = {
-        favorite: `<span onclick="setSort('favorite')">Избр.</span>`,
-        date: `<span onclick="setSort('date')">Дата</span>`,
-        km: `<span onclick="setSort('km')">Километраж</span>`,
-        timeInSeconds: `<span onclick="setSort('timeInSeconds')">Время</span>`,
-        pace: `<span onclick="setSort('pace')">Pace</span>`,
-        mood: `<span onclick="setSort('mood')">Настроение</span>`,
-        tags: `<span onclick="setSort('tags')">Теги</span>`,
-        note: `<span onclick="setSort('note')">Заметка</span>`
-    }
-
-    let sortTypeNameColumnModifed = {
-        ...sortTypeNameColumnStandard
-    }
-
-    if (sortTypeNameColumnModifed[filterStates.sortType]) {
-        sortTypeNameColumnModifed[filterStates.sortType] += sortControls;
-    }
-
-    headerText = `<tr>
-            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.favorite}</td>
-            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.date}</td>
-            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.km}</td>
-            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.timeInSeconds}</td>
-            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.pace}</td>
-            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.mood}</td>
-            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.tags}</td>
-            <td class='not-selected-cursor'>${sortTypeNameColumnModifed.note}</td>
-            <td>Действия</td>
-        </tr>`;
-
-    return headerText;
-}
-
-function renderRow(data, i){
-    const headerTable = document.getElementById("statistic-table");
-    const tableTr = document.createElement("tr");
-
-    const tableAllTd = {
-        favoriteTd: document.createElement("td"),
-        dateTd: document.createElement("td"),
-        kmTd: document.createElement("td"),
-        durationTd: document.createElement("td"),
-        paceTd: document.createElement("td"),
-        moodTd: document.createElement("td"),
-        tagsTd: document.createElement("td"),
-        noteTd: document.createElement("td"),
-        actionDeleteTd: document.createElement("td")
-    }
-
-    let allTdName = ["favoriteTd", "dateTd", "kmTd", "durationTd", "paceTd", "moodTd", "tagsTd", "noteTd", "actionDeleteTd"];
-
-    const actionDeleteButton = document.createElement("button");
-    actionDeleteButton.textContent = "Удалить";
-    actionDeleteButton.setAttribute("onclick", `deleteTraining(${data[i].id})`);
-    actionDeleteButton.style.margin = "5px";
-
-    const actionEditButton = document.createElement("button");
-    actionEditButton.textContent = "Изменить";
-    actionEditButton.setAttribute("onclick", `startEdit(${data[i].id})`);
-    actionEditButton.style.margin = "5px";
-
-    tableAllTd.favoriteTd.textContent = data[i].favorite ? "⭐": "☆";
-        
-    tableAllTd.favoriteTd.setAttribute("onclick", `toggleFavorite(${data[i].id})`);
-    tableAllTd.favoriteTd.setAttribute("class", `not-selected-cursor`);
-
-    tableAllTd.dateTd.textContent = data[i].date;
-    tableAllTd.kmTd.textContent = data[i].km;
-    tableAllTd.moodTd.textContent = data[i].mood;
-
-    const time = getCalculatedTime(data[i].timeInSeconds);
-
-    let hourCalculated = time.hours;
-    let minuteCalculated = time.minutes;
-    let secondCalculated = time.seconds;
-
-    let minuteOutput = minuteCalculated < 10 ? "0" + minuteCalculated : minuteCalculated;
-    let secondOutput = secondCalculated < 10 ? "0" + secondCalculated : secondCalculated;
-
-    tableAllTd.durationTd.textContent = hourCalculated == 0 ? `${minuteOutput}:${secondOutput}` : `${hourCalculated}:${minuteOutput}:${secondOutput}`;
-
-    tableAllTd.paceTd.textContent = getCalculatedPaceFromSeconds(data[i].timeInSeconds, data[i].km);
-
-    switch(data[i].mood){
-        case 1:
-            tableAllTd.moodTd.style.backgroundColor = "red";
-        break;
-        case 2:
-            tableAllTd.moodTd.style.backgroundColor = "orange";
-        break;
-        case 3:
-            tableAllTd.moodTd.style.backgroundColor = "yellow";
-        break;
-        case 4:
-            tableAllTd.moodTd.style.backgroundColor = "greenyellow";
-        break;
-        case 5:
-            tableAllTd.moodTd.style.backgroundColor = "green";
-        break;
-    }
-
-    if(data[i].tags){
-        tableAllTd.tagsTd.textContent = typeOfRun[data[i].tags];
-    }
-        
-    tableAllTd.noteTd.textContent = data[i].note !== "" ? data[i].note : "Опис. отсут.";
-
-    allTdName.forEach((item)=> {
-        tableTr.appendChild(tableAllTd[item]);
-    });
-
-    tableAllTd.actionDeleteTd.appendChild(actionDeleteButton);
-    tableAllTd.actionDeleteTd.appendChild(actionEditButton);
-
-    headerTable.appendChild(tableTr);
 }
 
 function renderStats(data){
@@ -239,95 +86,10 @@ function calculateStats(data){
     return statisticState;
 }
 
-// function renderCharts(data){
-//     let canvasKm = document.getElementById("chart-km");
-//     let contextKm = canvasKm.getContext("2d");
-//     let canvasMood = document.getElementById("chart-mood");
-//     let contextMood = canvasMood.getContext("2d");
-
-//     let xDataKm = [];
-//     let yDataKm = [];
-//     let xDataMood = [];
-//     let yDataMood = [];
-
-//     for(let i = 0; i < data.length; i++){
-//         xDataKm.push(data[i].date);
-//         yDataKm.push(data[i].km);
-//     }
-//     for(let i = 0; i < data.length; i++){
-//         xDataMood.push(data[i].date);
-//         yDataMood.push(data[i].mood);
-//     }
-
-//     if(chartKm) chartKm.destroy();
-//     if(chartMood) chartMood.destroy();
-
-//     let dataKm = {
-//         labels: xDataKm,
-//         datasets: [{
-//             label: "Километраж",
-//             data: yDataKm,
-//             tension: 0.3,
-//             fill: true,
-//             borderWidth: 2,
-//         }]
-//     };
-
-//     let dataMood = {
-//         labels: xDataMood,
-//         datasets: [{
-//             label: "Настроение",
-//             data: yDataMood,
-//             tension: 0.3,
-//             fill: true,
-//         }]
-//     };
-
-//     let configKm = {
-//         type: "line",
-//         data: dataKm,
-//         options: {
-//             plugins: {
-//                 title: {
-//                     display: true,
-//                     text: 'График километража',
-//                 }
-//             },
-//             scales: {
-//                 y: {
-//                     min: 0
-//                 }
-//             }
-//         }
-//     };
-
-//     let configMood = {
-//         type: "line",
-//         data: dataMood,
-//         options: {
-//             plugins: {
-//                 title: {
-//                     display: true,
-//                     text: 'Настроение на пробежках',
-//                 }
-//             },
-//             scales: {
-//                 y: {
-//                     min: 1,
-//                     max: 5,
-//                 }
-//             }
-//         }
-//     };
-
-//     chartKm = new Chart(contextKm, configKm);
-//     chartMood = new Chart(contextMood, configMood);
-// }
-
 function renderApp(){
     let data = filterEngine();
 
-    if (trackingRunArray.length == 0) {
+    if (states.trackingRunArray.length == 0) {
         renderEmptyState("Нету тренеровок");
         return;
     }
@@ -383,7 +145,7 @@ function getTrainingData(){
 }
 
 function addTrainingToArray(data){
-    trackingRunArray.push(
+    states.trackingRunArray.push(
         {
             id: Date.now(),
             ...data,
@@ -391,7 +153,7 @@ function addTrainingToArray(data){
         }
     );
 
-    trackingRunArray.sort((a, b) => 
+    states.trackingRunArray.sort((a, b) => 
         new Date(a.date) - new Date(b.date)
     );
 }
@@ -432,227 +194,38 @@ function resetInputs(){
 }
 
 function deleteTraining(id){
-    trackingRunArray = trackingRunArray.filter((item) => item.id !== id);
+    let newArray = states.trackingRunArray.filter((item) => item.id !== id);
+    states.trackingRunArray.length = 0;
+    states.trackingRunArray.push(...newArray)
     saveToStorage();
     renderApp();
 }
 
-function startEdit(id){
-    editingId = id;
-
-    const training = trackingRunArray.find(item => item.id === id);
-    if (!training) return;
-
-    showEditForm();
-
-    const editData = getEditInputs();
-    fillEditInputs(editData, training);
-}
-
-function showEditForm(){
-    const userInput = document.getElementById("user-input");
-    userInput.innerHTML = `<div id="user-input">
-                <div id="add-training" class="div-center">
-                    <p>Дата: <input type="date" id="edit-date"></p>
-                    <p>
-                        Длительность: 
-                        <input type="text" id="edit-duration-hour" oninput="calculatePace('edit-duration-hour', 'edit-duration-minute', 'edit-duration-second', 'edit-km', 'edit-pace-output')" maxlength="3" style="width: 25px;" value="0" >:<input type="text" id="edit-duration-minute" oninput="calculatePace('edit-duration-hour', 'edit-duration-minute', 'edit-duration-second', 'edit-km', 'edit-pace-output')" maxlength="2" style="width: 15px;" value="0">:<input type="text" id="edit-duration-second" oninput="calculatePace('edit-duration-hour', 'edit-duration-minute', 'edit-duration-second', 'edit-km', 'edit-pace-output')" maxlength="2" style="width: 15px;" value="0"> (ччч : мм : сс)
-                    </p>
-                    <p>Километраж: <input type="number" id="edit-km" placeholder="км" oninput="calculatePace('edit-duration-hour', 'edit-duration-minute', 'edit-duration-second', 'edit-km', 'edit-pace-output')"></p>
-                    <p>Pace: <span id="edit-pace-output"> - мин/км</span></p>
-                    <p>
-                        Настроение/Качество:
-                        <select id="edit-mood">
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                        </select>
-                    </p>
-                    <p>
-                        Теги:
-                        <select id="edit-tags">
-                            <option value="long">Длительная</option>
-                            <option value="interval">Интервалы</option>
-                            <option value="tempo">Темповая</option>
-                            <option value="easy">Легкий бег</option>
-                            <option value="another">Другое</option>
-                        </select>
-                    </p>
-                    <p>Заметка: <input type="text" id="edit-note" required placeholder="заметка"></p>
-                    <button onclick="cancelEdit()">Отмена</button>
-                    <button onclick="saveEdit()">Сохранить тренеровку</button>
-                </div>
-            </div>`;
-}
-
-function getEditInputs(){
-    return {
-        date: document.getElementById("edit-date"),
-        km: document.getElementById("edit-km"),
-        mood: document.getElementById("edit-mood"),
-        note: document.getElementById("edit-note"),
-        tags: document.getElementById("edit-tags"),
-        durationHour: document.getElementById("edit-duration-hour"),
-        durationMinute: document.getElementById("edit-duration-minute"),
-        durationSecond: document.getElementById("edit-duration-second"),
-    }
-}
-
-function fillEditInputs(editData, training){
-    const time = getCalculatedTime(training.timeInSeconds)
-
-    editData.date.value = training.date;
-    editData.km.value = training.km;
-    editData.mood.value = training.mood;
-    editData.note.value = training.note;
-    editData.tags.value = training.tags;
-    editData.durationHour.value = time.hours;
-    editData.durationMinute.value = time.minutes;
-    editData.durationSecond.value = time.seconds;
-}
-
-function saveEdit(){
-    const userInput = document.getElementById("user-input");
-    const training = trackingRunArray.find(item => item.id === editingId);
-    if (!training) return;
-
-    let dateEditInput = document.getElementById("edit-date");
-    let kmEditInput = document.getElementById("edit-km");
-    let moodEditInput = document.getElementById("edit-mood");
-    let noteEditInput = document.getElementById("edit-note");
-    let tagsEditInput = document.getElementById("edit-tags");
-    
-    let durationHourInput = document.getElementById("edit-duration-hour");
-    let durationMinuteInput = document.getElementById("edit-duration-minute");
-    let durationSecondInput = document.getElementById("edit-duration-second");
-
-    let timeSecondsResult = getCalculatedTimeInSeconds(Number(durationHourInput.value), Number(durationMinuteInput.value), Number(durationSecondInput.value));
-
-    let errorOutputDate = document.querySelectorAll("p.error");
-    errorOutputDate.forEach(error => error.remove());
-
-    if(dateEditInput.value != '' && Number(kmEditInput.value) > 0 && tagsEditInput.value != '' && moodEditInput.value !== ""){
-        training.date = dateEditInput.value;
-        training.km = Number(kmEditInput.value);
-        training.mood = Number(moodEditInput.value);
-        training.note = noteEditInput.value;
-        training.tags = tagsEditInput.value;
-        training.timeInSeconds = timeSecondsResult;
-
-        saveToStorage();
-        renderApp();
-        editingId = null;
-
-        userInput.innerHTML = `<div id="add-training" class="div-center">
-                    <p>Дата: <input type="date" id="date"></p>
-                    <p>
-                        Длительность: 
-                        <input type="text" id="duration-hour" oninput="calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output')" maxlength="3" style="width: 25px;" value="0" >:<input type="text" id="duration-minute" oninput="calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output')" maxlength="2" style="width: 15px;" value="0">:<input type="text" id="duration-second" oninput="calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output')" maxlength="2" style="width: 15px;" value="0"> (ччч : мм : сс)
-                    </p>
-                    <p>Километраж: <input type="number" id="km" placeholder="км" oninput="calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output')"></p>
-                    <p>Pace: <span id="pace-output"> - мин/км</span></p>
-                    <p>
-                        Настроение/Качество:
-                        <select id="mood">
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                        </select>
-                    </p>
-                    <p>
-                        Теги:
-                        <select id="tags">
-                            <option value="long">Длительная</option>
-                            <option value="interval">Интервалы</option>
-                            <option value="tempo">Темповая</option>
-                            <option value="easy">Легкий бег</option>
-                            <option value="another">Другое</option>
-                        </select>
-                    </p>
-                    <p>Заметка: <input type="text" id="note" required placeholder="заметка"></p>
-                    <button onclick="addTraining()">Добавить тренеровку</button>
-                </div>`;
-    }else {
-        let errorOutput = null;
-        errorOutput = document.createElement("p");
-        errorOutput.classList.add("error"); 
-        let errorDiv = document.getElementById("error");
-        errorOutput.style.color = "red";
-
-        if(Number(kmEditInput.value) < 0){
-            errorOutput.textContent = " Error: Впишы км больше 0!";
-        }else {
-            errorOutput.textContent = "Error: Впиши даные!";
-        }
-        errorDiv.appendChild(errorOutput);
-    }
-}
-
-function cancelEdit(){
-    const userInput = document.getElementById("user-input");
-     userInput.innerHTML = `<div id="add-training" class="div-center">
-                    <p>Дата: <input type="date" id="date"></p>
-                    <p>
-                        Длительность: 
-                        <input type="text" id="duration-hour" oninput="calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output')" maxlength="3" style="width: 25px;" value="0" >:<input type="text" id="duration-minute" oninput="calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output')" maxlength="2" style="width: 15px;" value="0">:<input type="text" id="duration-second" oninput="calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output')" maxlength="2" style="width: 15px;" value="0"> (ччч : мм : сс)
-                    </p>
-                    <p>Километраж: <input type="number" id="km" placeholder="км" oninput="calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output')"></p>
-                    <p>Pace: <span id="pace-output"> - мин/км</span></p>
-                    <p>
-                        Настроение/Качество:
-                        <select id="mood">
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                        </select>
-                    </p>
-                    <p>
-                        Теги:
-                        <select id="tags">
-                            <option value="long">Длительная</option>
-                            <option value="interval">Интервалы</option>
-                            <option value="tempo">Темповая</option>
-                            <option value="easy">Легкий бег</option>
-                            <option value="another">Другое</option>
-                        </select>
-                    </p>
-                    <p>Заметка: <input type="text" id="note" required placeholder="заметка"></p>
-                    <button onclick="addTraining()">Добавить тренеровку</button>
-                </div>`;
-    editingId = null;
-}
-
 function setFilter(){
-    filterStates.tags = document.getElementById("filter-tags").value;
-    filterStates.mood = document.getElementById("filter-mood").value;
-    filterStates.favoritesOnly = document.getElementById("favorite-button").checked;
+    states.filterStates.tags = document.getElementById("filter-tags").value;
+    states.filterStates.mood = document.getElementById("filter-mood").value;
+    states.filterStates.favoritesOnly = document.getElementById("favorite-button").checked;
     renderApp();
 }
 
 function setSort(type){
-    if(filterStates.sortDirection == null || filterStates.sortType != type){
-        filterStates.sortDirection = "asc";
-    }else if(filterStates.sortDirection == "asc") {
-        filterStates.sortDirection = "desc";
-    }else if(filterStates.sortDirection == "desc"){
-        filterStates.sortDirection = "asc" ;
+    if(states.filterStates.sortDirection == null || states.filterStates.sortType != type){
+        states.filterStates.sortDirection = "asc";
+    }else if(states.filterStates.sortDirection == "asc") {
+        states.filterStates.sortDirection = "desc";
+    }else if(states.filterStates.sortDirection == "desc"){
+        states.filterStates.sortDirection = "asc" ;
     }
 
-    filterStates.sortType = type;
+    states.filterStates.sortType = type;
 
     renderApp();
 }
 
 function clearSort(){
-    filterStates.sortType = null;
-    filterStates.sortDirection = null;
-    console.log(filterStates.sortType);
+    states.filterStates.sortType = null;
+    states.filterStates.sortDirection = null;
+    console.log(states.filterStates.sortType);
     renderApp();
 }
 
@@ -703,15 +276,7 @@ function getSort(trackingRunArrayFiltred, sortType, sortDirection){
     return trackingRunArrayFiltred;
 }
 
-const typeOfRun = {
-    long: "Длительная",
-    interval: "Интервалы",
-    tempo: "Темповая",
-    easy: "Легкий бег",
-    another: "Другое"
-};
-
-const runSearchIndex = Object.entries(typeOfRun).flatMap(
+const runSearchIndex = Object.entries(states.typeOfRun).flatMap(
     ([key, value]) => [key, value.toLowerCase()]
 );
 
@@ -720,7 +285,7 @@ function normalizeSearch(input){
 }
 
 function setSearch(){
-    filterStates.search = normalizeSearch(
+    states.filterStates.search = normalizeSearch(
         document.getElementById("search-text").value
     );
 
@@ -728,14 +293,14 @@ function setSearch(){
 }
 
 function toggleFavorite(toggleId) {
-    const favoriteObj = trackingRunArray.find(item => item.id === toggleId);
+    const favoriteObj = states.trackingRunArray.find(item => item.id === toggleId);
     if (!favoriteObj) return;
 
     favoriteObj.favorite = !favoriteObj.favorite;
 
     saveToStorage();
     renderApp();
-    editingId = null;
+    states.editingId = null;
 }
 
 function calculatePace(durationHourInputId, durationMinuteInputId, durationSecondInputId, kmInputId, paceOutputId){
@@ -796,11 +361,11 @@ function getCalculatedTimeInSeconds(hours, minutes, seconds){
 }
 
 function filterEngine(){
-    const search = normalizeSearch(filterStates.search);
+    const search = normalizeSearch(states.filterStates.search);
 
-    let trackingRunArrayFiltred = trackingRunArray.filter(item => {
+    let trackingRunArrayFiltred = states.trackingRunArray.filter(item => {
 
-        const tagText = (typeOfRun[item.tags] || "").toLowerCase();
+        const tagText = (states.typeOfRun[item.tags] || "").toLowerCase();
 
         const searchCheck =
             !search ||
@@ -812,90 +377,25 @@ function filterEngine(){
             item.note.toLowerCase().includes(search);
 
         const tagCheck =
-            filterStates.tags === "all" ||
-            item.tags === filterStates.tags;
+            states.filterStates.tags === "all" ||
+            item.tags === states.filterStates.tags;
 
         const moodCheck =
-            filterStates.mood === "all" ||
-            item.mood === Number(filterStates.mood);
+            states.filterStates.mood === "all" ||
+            item.mood === Number(states.filterStates.mood);
 
         const favoriteCheck =
-            !filterStates.favoritesOnly ||
+            !states.filterStates.favoritesOnly ||
             item.favorite;
 
         return searchCheck && tagCheck && moodCheck && favoriteCheck;
     });    
 
-    
-    /*Моя версия
-    if(filterStates.sortType == "km" && filterStates.sortDirection == "asc"){
-        trackingRunArrayFiltred.sort((a, b) => a.km - b.km);
-    }else if(filterStates.sortType == "km" && filterStates.sortDirection == "desc"){
-        trackingRunArrayFiltred.sort((a, b) => b.km - a.km);
-    }
-    
-    else if(filterStates.sortType == "favorite" && filterStates.sortDirection == "desc"){
-        trackingRunArrayFiltred.sort((a, b) => a.favorite - b.favorite);
-    }else if(filterStates.sortType == "favorite" && filterStates.sortDirection == "asc"){
-        trackingRunArrayFiltred.sort((a, b) => b.favorite - a.favorite);
-    }
-    
-    else if(filterStates.sortType == "date" && filterStates.sortDirection == "asc"){
-        trackingRunArrayFiltred.sort((a, b) => new Date(a.date) - new Date(b.date));
-    }else if(filterStates.sortType == "date" && filterStates.sortDirection == "desc"){
-        trackingRunArrayFiltred.sort((a, b) => new Date(b.date) - new Date(a.date));
-    }
-    
-    else if(filterStates.sortType == "mood" && filterStates.sortDirection == "asc"){
-        trackingRunArrayFiltred.sort((a, b) => a.mood - b.mood);
-    }else if(filterStates.sortType == "mood" && filterStates.sortDirection == "desc"){
-        trackingRunArrayFiltred.sort((a, b) => b.mood - a.mood);
-    }
-
-    else if(filterStates.sortType == "tags" && filterStates.sortDirection == "asc"){
-        trackingRunArrayFiltred.sort((a, b) => {
-            let tagsSortA = "";
-            let tagsSortB = "";
-            tagsSortA = typeOfRun[a.tags];
-            tagsSortB = typeOfRun[b.tags];
-            
-            let result = 0;
-            if(tagsSortA > tagsSortB){
-                result = 1;
-                console.log(a.tags > b.tags);
-            }else if(tagsSortA < tagsSortB){
-                result = -1;
-                console.log(tagsSortA < tagsSortB);
-            }
-           return result;
-        });
-    }else if(filterStates.sortType == "tags" && filterStates.sortDirection == "desc"){
-        trackingRunArrayFiltred.sort((a, b) => {
-            let tagsSortA = "";
-            let tagsSortB = "";
-            tagsSortA = typeOfRun[a.tags];
-            tagsSortB = typeOfRun[b.tags];
-            let result = 0;
-            if(tagsSortA < tagsSortB){
-                result = 1;
-            }else if(tagsSortA > tagsSortB){
-                result = -1;
-            }
-           return result;
-        });
-    }
-
-    else if(filterStates.sortType == "note" && filterStates.sortDirection == "asc"){
-        trackingRunArrayFiltred.sort((a, b) => a.km - b.km);
-    }else if(filterStates.sortType == "note" && filterStates.sortDirection == "desc"){
-        trackingRunArrayFiltred.sort((a, b) => b.km - a.km);
-    }
-        */
-    return getSort(trackingRunArrayFiltred, filterStates.sortType, filterStates.sortDirection);
+    return getSort(states.trackingRunArray, states.filterStates.sortType, states.filterStates.sortDirection);
 }
 
 function exportTrainingJSON(){
-    let exportTrainingArray = JSON.stringify(trackingRunArray);
+    let exportTrainingArray = JSON.stringify(states.trackingRunArray);
     let exportLinkJSONElement = document.getElementById("export-json-link");
 
     const blob = new Blob([exportTrainingArray], {
@@ -908,14 +408,21 @@ function exportTrainingJSON(){
 }
 
 function initEventListeners(){//законьчить потом!!!!
-    let importFile = document.getElementById("file-import")
+    let importFile = document.getElementById("file-import");
     document.getElementById("add-training-button").addEventListener("click", addTraining);
     document.getElementById("filter-button").addEventListener("click", setFilter);
     document.getElementById("search-text").addEventListener("input", setSearch);
     document.getElementById("search-text").addEventListener("change", setSearch);
-    ["duration-hour", "duration-minute", "duration-second", "km"].forEach(id => {
-        document.getElementById(id).addEventListener("input", () => {
+    document.getElementById("button-cancel-edit")?.addEventListener("click", cancelEdit);
+    document.getElementById("button-save-edit")?.addEventListener("click", saveEdit);
+    ["duration-hour", "duration-minute", "duration-second", "km"]?.forEach(id => {
+        document.getElementById(id)?.addEventListener("input", () => {
             calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output');
+        });
+    });
+    ["edit-duration-hour", "edit-duration-minute", "edit-duration-second", "km"]?.forEach(id => {
+        document.getElementById(id)?.addEventListener("input", () => {
+            calculatePace('edit-duration-hour', 'edit-duration-minute', 'edit-duration-second', 'edit-km', 'edit-pace-output');
         });
     });
     document.getElementById("export-json-link").addEventListener("click", exportTrainingJSON);
@@ -933,14 +440,14 @@ function initEventListeners(){//законьчить потом!!!!
         let importFileArray = JSON.parse(importFileOutput);
         for (let i = 0; i < importFileArray.length; i++) {
             let isId = false;
-            for (let j = 0; j < trackingRunArray.length; j++) {
-                if(importFileArray[i].id == trackingRunArray[j].id){
+            for (let j = 0; j < states.trackingRunArray.length; j++) {
+                if(importFileArray[i].id == states.trackingRunArray[j].id){
                     isId = true;
                     break;
                 }
             }
             if(!isId){
-                trackingRunArray.push(importFileArray[i]);
+                states.trackingRunArray.push(importFileArray[i]);
             }
         }
         renderApp();
@@ -951,7 +458,6 @@ function initEventListeners(){//законьчить потом!!!!
 
 initEventListeners();
 renderApp();
-
 
 ///Оставить!!!! Экспорт файла любого или csv
 // function exportTrainingCSV(){ 
