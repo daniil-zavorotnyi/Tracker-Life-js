@@ -1,4 +1,4 @@
-import { states } from "./state.js";
+import  states  from "./state.js";
 
 export function saveToStorage(){
     localStorage.setItem("runs", JSON.stringify(states.trackingRunArray));
