@@ -3,6 +3,7 @@ import { loadFromStorage, saveToStorage } from "./storage.js";
 import states from "./state.js";
 import { startEdit, saveEdit, cancelEdit } from "./edit.js"; 
 import { renderTable, renderHeader, renderRow } from "./table.js"; 
+import { normalizeSearch, calculatePace, getCalculatedPaceFromTime, getCalculatedPaceFromSeconds, getCalculatedTime, getCalculatedTimeInSeconds } from "./utils.js";
 
 
 loadFromStorage();
@@ -276,13 +277,9 @@ function getSort(trackingRunArrayFiltred, sortType, sortDirection){
     return trackingRunArrayFiltred;
 }
 
-const runSearchIndex = Object.entries(states.typeOfRun).flatMap(
-    ([key, value]) => [key, value.toLowerCase()]
-);
-
-function normalizeSearch(input){
-    return input?.trim().toLowerCase() || "";
-}
+// const runSearchIndex = Object.entries(states.typeOfRun).flatMap(
+//     ([key, value]) => [key, value.toLowerCase()]
+// );
 
 function setSearch(){
     states.filterStates.search = normalizeSearch(
@@ -301,63 +298,6 @@ function toggleFavorite(toggleId) {
     saveToStorage();
     renderApp();
     states.editingId = null;
-}
-
-function calculatePace(durationHourInputId, durationMinuteInputId, durationSecondInputId, kmInputId, paceOutputId){
-    let durationHourInput = document.getElementById(durationHourInputId);
-    let durationMinuteInput = document.getElementById(durationMinuteInputId);
-    let durationSecondInput = document.getElementById(durationSecondInputId);
-    let kmInput = document.getElementById(kmInputId);
-
-    let paceOutput = document.getElementById(paceOutputId);
-
-    paceOutput.innerHTML = getCalculatedPaceFromTime(durationHourInput.value, durationMinuteInput.value, durationSecondInput.value, kmInput.value);
-}
-
-function getCalculatedPaceFromTime(durationHour, durationMinute, durationSecond, km){
-    let timeSecondsResult = parseInt(Number(durationSecond) + (Number(durationMinute) * 60) + (Number(durationHour) * 60 * 60));
-
-    let paceCalculated = timeSecondsResult / Number(km);
-    let paceCalculatedMinute = parseInt(paceCalculated / 60);
-    let paceCalculatedSeconds = parseInt(paceCalculated % 60);
-
-    let paceString = `${paceCalculatedMinute}:${paceCalculatedSeconds < 10 ? "0" + paceCalculatedSeconds : paceCalculatedSeconds}`;
-
-    if((Number(durationHour) != 0 || Number(durationMinute) != 0 || Number(durationSecond) != 0) && Number(km) > 0){
-        return `${paceString} мин/км`;
-    }else {
-        return ` - мин/км`;
-    }
-}
-
-function getCalculatedPaceFromSeconds(timeSecondsResult, km){
-    let paceCalculated = timeSecondsResult / Number(km);
-    let paceCalculatedMinute = parseInt(paceCalculated / 60);
-    let paceCalculatedSeconds = parseInt(paceCalculated % 60);
-
-    let paceString = `${paceCalculatedMinute}:${paceCalculatedSeconds < 10 ? "0" + paceCalculatedSeconds : paceCalculatedSeconds}`;
-
-    if(Number(timeSecondsResult) && Number(km) > 0){
-        return `${paceString} мин/км`;
-    }else {
-        return ` - мин/км`;
-    }
-}
-
-function getCalculatedTime(timeInSeconds){
-    let hourCalculated = parseInt(timeInSeconds / 3600);
-    let minuteCalculated = parseInt((timeInSeconds % 3600) / 60);
-    let secondCalculated = parseInt(timeInSeconds % 60);
-
-    return {
-        hours: hourCalculated,
-        minutes: minuteCalculated,
-        seconds: secondCalculated
-    }
-}
-
-function getCalculatedTimeInSeconds(hours, minutes, seconds){
-    return Number(seconds) + (Number(minutes) * 60) + (Number(hours) * 60 * 60);
 }
 
 function filterEngine(){
