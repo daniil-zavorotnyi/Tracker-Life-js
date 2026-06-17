@@ -4,7 +4,7 @@ import states from "./state.js";
 import { startEdit, saveEdit, cancelEdit } from "./edit.js"; 
 import { renderTable, renderHeader, renderRow } from "./table.js"; 
 import { normalizeSearch, calculatePace, getCalculatedPaceFromTime, getCalculatedPaceFromSeconds, getCalculatedTime, getCalculatedTimeInSeconds } from "./utils.js";
-
+import { setFilter, setSearch, filterEngine } from "./filters.js"
 
 loadFromStorage();
 
@@ -202,13 +202,6 @@ function deleteTraining(id){
     renderApp();
 }
 
-function setFilter(){
-    states.filterStates.tags = document.getElementById("filter-tags").value;
-    states.filterStates.mood = document.getElementById("filter-mood").value;
-    states.filterStates.favoritesOnly = document.getElementById("favorite-button").checked;
-    renderApp();
-}
-
 function setSort(type){
     if(states.filterStates.sortDirection == null || states.filterStates.sortType != type){
         states.filterStates.sortDirection = "asc";
@@ -281,14 +274,6 @@ function getSort(trackingRunArrayFiltred, sortType, sortDirection){
 //     ([key, value]) => [key, value.toLowerCase()]
 // );
 
-function setSearch(){
-    states.filterStates.search = normalizeSearch(
-        document.getElementById("search-text").value
-    );
-
-    renderApp();
-}
-
 function toggleFavorite(toggleId) {
     const favoriteObj = states.trackingRunArray.find(item => item.id === toggleId);
     if (!favoriteObj) return;
@@ -298,40 +283,6 @@ function toggleFavorite(toggleId) {
     saveToStorage();
     renderApp();
     states.editingId = null;
-}
-
-function filterEngine(){
-    const search = normalizeSearch(states.filterStates.search);
-
-    let trackingRunArrayFiltred = states.trackingRunArray.filter(item => {
-
-        const tagText = (states.typeOfRun[item.tags] || "").toLowerCase();
-
-        const searchCheck =
-            !search ||
-            String(item.km).includes(search) ||
-            item.tags.includes(search) ||
-            tagText.includes(search) ||
-            String(item.mood).includes(search) ||
-            item.date.toLowerCase().includes(search) ||
-            item.note.toLowerCase().includes(search);
-
-        const tagCheck =
-            states.filterStates.tags === "all" ||
-            item.tags === states.filterStates.tags;
-
-        const moodCheck =
-            states.filterStates.mood === "all" ||
-            item.mood === Number(states.filterStates.mood);
-
-        const favoriteCheck =
-            !states.filterStates.favoritesOnly ||
-            item.favorite;
-
-        return searchCheck && tagCheck && moodCheck && favoriteCheck;
-    });    
-
-    return getSort(states.trackingRunArray, states.filterStates.sortType, states.filterStates.sortDirection);
 }
 
 function exportTrainingJSON(){
