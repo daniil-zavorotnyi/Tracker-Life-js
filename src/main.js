@@ -6,8 +6,9 @@ import { renderTable, renderHeader, renderRow } from "./table.js";
 import { normalizeSearch, calculatePace, getCalculatedPaceFromTime, getCalculatedPaceFromSeconds, getCalculatedTime, getCalculatedTimeInSeconds } from "./utils.js";
 import { setFilter, setSearch, filterEngine } from "./filters.js";
 import { renderStats, renderStatsHeader, renderStatsRow, calculateStats } from "./stats.js";
-import { addTraining, getTrainingData, addTrainingToArray, validateTraining, showError, resetInputs, deleteTraining } from "./stats.js";
+import { addTraining, getTrainingData, addTrainingToArray, validateTraining, showError, resetInputs, deleteTraining } from "./training.js";
 import { setSort, clearSort, getSort } from "./sort.js";
+import { exportTrainingJSON, importTrainingJSON } from "./exportImport.js";
 
 loadFromStorage();
 
@@ -61,21 +62,7 @@ function toggleFavorite(toggleId) {
     states.editingId = null;
 }
 
-function exportTrainingJSON(){
-    let exportTrainingArray = JSON.stringify(states.trackingRunArray);
-    let exportLinkJSONElement = document.getElementById("export-json-link");
-
-    const blob = new Blob([exportTrainingArray], {
-    type: "application/json",
-    });
-
-    const url = URL.createObjectURL(blob);
-
-    exportLinkJSONElement.href = url;
-}
-
-function initEventListeners(){//законьчить потом!!!!
-    let importFile = document.getElementById("file-import");
+function initEventListeners(){
     document.getElementById("add-training-button").addEventListener("click", addTraining);
     document.getElementById("filter-button").addEventListener("click", setFilter);
     document.getElementById("search-text").addEventListener("input", setSearch);
@@ -93,34 +80,7 @@ function initEventListeners(){//законьчить потом!!!!
         });
     });
     document.getElementById("export-json-link").addEventListener("click", exportTrainingJSON);
-    importFile.addEventListener('change', () => {
-    const file = importFile.files[0];
-    const reader = new FileReader();
-    let importFileOutput = null;
-
-    if(file){
-        reader.readAsText(file);
-    }
-
-    reader.addEventListener("load", () => {
-        importFileOutput =  reader.result;
-        let importFileArray = JSON.parse(importFileOutput);
-        for (let i = 0; i < importFileArray.length; i++) {
-            let isId = false;
-            for (let j = 0; j < states.trackingRunArray.length; j++) {
-                if(importFileArray[i].id == states.trackingRunArray[j].id){
-                    isId = true;
-                    break;
-                }
-            }
-            if(!isId){
-                states.trackingRunArray.push(importFileArray[i]);
-            }
-        }
-        renderApp();
-        saveToStorage();
-    });
-});
+    document.getElementById("file-import").addEventListener('change', importTrainingJSON);
 }
 
 initEventListeners();
