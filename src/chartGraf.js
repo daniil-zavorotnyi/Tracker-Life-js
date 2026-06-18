@@ -1,6 +1,9 @@
 //chart.js
-export let chartKm = null;
-export let chartMood = null;
+export let chartStats = {
+    chartKm: null,
+    chartMood: null
+}
+
 
 export function renderCharts(data){
     let canvasKm = document.getElementById("chart-km");
@@ -22,8 +25,8 @@ export function renderCharts(data){
         yDataMood.push(data[i].mood);
     }
 
-    if(chartKm) chartKm.destroy();
-    if(chartMood) chartMood.destroy();
+    if(chartStats.chartKm) chartStats.chartKm.destroy();
+    if(chartStats.chartMood) chartStats.chartMood.destroy();
 
     let dataKm = {
         labels: xDataKm,
@@ -83,6 +86,6 @@ export function renderCharts(data){
         }
     };
 
-    chartKm = new Chart(contextKm, configKm);
-    chartMood = new Chart(contextMood, configMood);
+    chartStats.chartKm = new Chart(contextKm, configKm);
+    chartStats.chartMood = new Chart(contextMood, configMood);
 }

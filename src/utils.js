@@ -1,14 +1,21 @@
+import { initEventListeners } from "./events.js";
+
 export function normalizeSearch(input){
     return input?.trim().toLowerCase() || "";
 }
 
 export function calculatePace(durationHourInputId, durationMinuteInputId, durationSecondInputId, kmInputId, paceOutputId){
+    //initEventListeners();
     let durationHourInput = document.getElementById(durationHourInputId);
     let durationMinuteInput = document.getElementById(durationMinuteInputId);
     let durationSecondInput = document.getElementById(durationSecondInputId);
     let kmInput = document.getElementById(kmInputId);
 
+    //console.log(durationHourInput?.value || 0);
+
     let paceOutput = document.getElementById(paceOutputId);
+
+    if(durationHourInput == null && durationMinuteInput == null && durationSecondInput == null && kmInput == null) return;
 
     paceOutput.innerHTML = getCalculatedPaceFromTime(durationHourInput.value, durationMinuteInput.value, durationSecondInput.value, kmInput.value);
 }
@@ -22,7 +29,7 @@ export function getCalculatedPaceFromTime(durationHour, durationMinute, duration
 
     let paceString = `${paceCalculatedMinute}:${paceCalculatedSeconds < 10 ? "0" + paceCalculatedSeconds : paceCalculatedSeconds}`;
 
-    if((Number(durationHour) != 0 || Number(durationMinute) != 0 || Number(durationSecond) != 0) && Number(km) > 0){
+    if((Number(durationHour) > 0 || Number(durationMinute) > 0 || Number(durationSecond) > 0) && Number(km) > 0){
         return `${paceString} мин/км`;
     }else {
         return ` - мин/км`;

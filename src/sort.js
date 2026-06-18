@@ -1,3 +1,6 @@
+import states from "./state.js";
+import { renderApp } from "./render.js";
+
 export function setSort(type){
     if(states.filterStates.sortDirection == null || states.filterStates.sortType != type){
         states.filterStates.sortDirection = "asc";
@@ -15,7 +18,6 @@ export function setSort(type){
 export function clearSort(){
     states.filterStates.sortType = null;
     states.filterStates.sortDirection = null;
-    console.log(states.filterStates.sortType);
     renderApp();
 }
 
@@ -38,8 +40,8 @@ export function getSort(trackingRunArrayFiltred, sortType, sortDirection){
         }
 
         if(sortType == "tags"){
-            aValue = typeOfRun[a.tags];
-            bValue = typeOfRun[b.tags];
+            aValue = states.typeOfRun[a.tags];
+            bValue = states.typeOfRun[b.tags];
         }
 
         if(sortType == "favorite"){

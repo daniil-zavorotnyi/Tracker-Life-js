@@ -1,3 +1,8 @@
+import states from "./state.js";
+import { getCalculatedTimeInSeconds  } from "./utils.js";
+import { saveToStorage } from "./storage.js";
+import { renderApp } from "./render.js";
+
 export function addTraining(){  
     let data = getTrainingData();
     let error = validateTraining(data);
@@ -91,4 +96,15 @@ export function deleteTraining(id){
     states.trackingRunArray.push(...newArray)
     saveToStorage();
     renderApp();
+}
+
+export function toggleFavorite(toggleId) {
+    const favoriteObj = states.trackingRunArray.find(item => item.id === toggleId);
+    if (!favoriteObj) return;
+
+    favoriteObj.favorite = !favoriteObj.favorite;
+
+    saveToStorage();
+    renderApp();
+    states.editingId = null;
 }

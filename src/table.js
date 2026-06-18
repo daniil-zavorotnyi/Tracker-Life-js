@@ -1,8 +1,9 @@
 import states from "./state.js";
-//import { getCalculatedTime, getCalculatedPaceFromSeconds } from "./utils.js";
-//import { deleteTraining } from "./delete.js";
-//import { toggleFavorite } from "./favorite.js";
+import { deleteTraining, toggleFavorite} from "./training.js";
 import { startEdit } from "./edit.js";
+import { setFilter, setSearch, filterEngine } from "./filters.js";
+import { renderApp } from "./render.js";
+import { getCalculatedTime, getCalculatedPaceFromSeconds, getCalculatedPaceFromTime, getCalculatedTimeInSeconds } from "./utils.js"; 
 
 export function renderTable(data){
     const headerTable = document.getElementById("statistic-table");
@@ -17,18 +18,18 @@ export function renderHeader(){
     let headerText = "";
 
     let sortIcon = states.filterStates.sortDirection == "asc" ? "<span style='font-size: 15px; color: #999999;'>▲</span>" : "<span style='font-size: 15px; color: #999999;'>▼</span>";
-    let buttonClearSort = `<button onclick="clearSort()">×</button>`;
+    let buttonClearSort = `<button class="button-clear-sort">×</button>`;
     let sortControls = `${sortIcon}${buttonClearSort}`;
 
     const sortTypeNameColumnStandard = {
-        favorite: `<span onclick="setSort('favorite')">Избр.</span>`,
-        date: `<span onclick="setSort('date')">Дата</span>`,
-        km: `<span onclick="setSort('km')">Километраж</span>`,
-        timeInSeconds: `<span onclick="setSort('timeInSeconds')">Время</span>`,
-        pace: `<span onclick="setSort('pace')">Pace</span>`,
-        mood: `<span onclick="setSort('mood')">Настроение</span>`,
-        tags: `<span onclick="setSort('tags')">Теги</span>`,
-        note: `<span onclick="setSort('note')">Заметка</span>`
+        favorite: `<span data-sort="favorite">Избр.</span>`,
+        date: `<span data-sort="date">Дата</span>`,
+        km: `<span data-sort="km">Километраж</span>`,
+        timeInSeconds: `<span data-sort="timeInSeconds">Время</span>`,
+        pace: `<span data-sort="pace">Pace</span>`,
+        mood: `<span data-sort="mood">Настроение</span>`,
+        tags: `<span data-sort="tags">Теги</span>`,
+        note: `<span data-sort="note">Заметка</span>`
     }
 
     let sortTypeNameColumnModifed = {
@@ -74,17 +75,17 @@ export function renderRow(data, i){
 
     const actionDeleteButton = document.createElement("button");
     actionDeleteButton.textContent = "Удалить";
-    actionDeleteButton.addEventListener("click", deleteTraining(data[i].id));
+    actionDeleteButton.addEventListener("click",() => deleteTraining(data[i].id));
     actionDeleteButton.style.margin = "5px";
 
     const actionEditButton = document.createElement("button");
     actionEditButton.textContent = "Изменить";
-    actionEditButton.addEventListener("click", startEdit(data[i].id)); //setAttribute("onclick", `startEdit(${data[i].id})`);
+    actionEditButton.addEventListener("click",() => startEdit(data[i].id));
     actionEditButton.style.margin = "5px";
 
     tableAllTd.favoriteTd.textContent = data[i].favorite ? "⭐": "☆";
         
-    tableAllTd.favoriteTd.addEventListener("click", toggleFavorite(data[i].id));
+    tableAllTd.favoriteTd.addEventListener("click", () => toggleFavorite(data[i].id));
     tableAllTd.favoriteTd.setAttribute("class", `not-selected-cursor`);
 
     tableAllTd.dateTd.textContent = data[i].date;
@@ -128,12 +129,11 @@ export function renderRow(data, i){
         
     tableAllTd.noteTd.textContent = data[i].note !== "" ? data[i].note : "Опис. отсут.";
 
+    tableAllTd.actionDeleteTd.appendChild(actionDeleteButton);
+    tableAllTd.actionDeleteTd.appendChild(actionEditButton);
     allTdName.forEach((item)=> {
         tableTr.appendChild(tableAllTd[item]);
     });
-
-    tableAllTd.actionDeleteTd.appendChild(actionDeleteButton);
-    tableAllTd.actionDeleteTd.appendChild(actionEditButton);
 
     headerTable.appendChild(tableTr);
 }

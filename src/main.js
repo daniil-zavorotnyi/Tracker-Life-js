@@ -1,77 +1,7 @@
-import { renderCharts, chartKm, chartMood } from "./chartGraf.js";
-import { loadFromStorage, saveToStorage } from "./storage.js";
-import states from "./state.js";
-import { startEdit, saveEdit, cancelEdit } from "./edit.js"; 
-import { renderTable, renderHeader, renderRow } from "./table.js"; 
-import { normalizeSearch, calculatePace, getCalculatedPaceFromTime, getCalculatedPaceFromSeconds, getCalculatedTime, getCalculatedTimeInSeconds } from "./utils.js";
-import { setFilter, setSearch, filterEngine } from "./filters.js";
-import { renderStats, renderStatsHeader, renderStatsRow, calculateStats } from "./stats.js";
-import { addTraining, getTrainingData, addTrainingToArray, validateTraining, showError, resetInputs, deleteTraining } from "./training.js";
-import { setSort, clearSort, getSort } from "./sort.js";
-import { exportTrainingJSON, importTrainingJSON } from "./exportImport.js";
+import { loadFromStorage } from "./storage.js";
 import { initEventListeners } from "./events.js";
+import { renderApp } from "./render.js";
 
 loadFromStorage();
-
-function toggleFavorite(toggleId) {
-    const favoriteObj = states.trackingRunArray.find(item => item.id === toggleId);
-    if (!favoriteObj) return;
-
-    favoriteObj.favorite = !favoriteObj.favorite;
-
-    saveToStorage();
-    renderApp();
-    states.editingId = null;
-}
-
 initEventListeners();
 renderApp();
-
-///Оставить!!!! Экспорт файла любого или csv
-// function exportTrainingCSV(){ 
-//     let exportTrainingArray = trackingRunArray;
-
-//     let exportTrainingCSV = `id,favorite,date,km,time,pace,mood,tags,note\n`;
-
-//     for (let i = 0; i < exportTrainingArray.length; i++) {
-//         let idText = exportTrainingArray[i].id;
-//         let favoriteText = exportTrainingArray[i].favorite ? "yes": "no" ;
-//         let dateText = exportTrainingArray[i].date;
-//         let kmText = exportTrainingArray[i].km;
-
-//         let timeText;
-
-//         let time = getCalculatedTime(exportTrainingArray[i].timeInSeconds);
-
-//         let hourCalculated = time.hours;
-//         let minuteCalculated = time.minutes;
-//         let secondCalculated = time.seconds;
-
-//         let minuteOutput = minuteCalculated < 10 ? "0" + minuteCalculated : minuteCalculated;
-//         let secondOutput = secondCalculated < 10 ? "0" + secondCalculated : secondCalculated;
-
-//         if(hourCalculated == 0){
-//             timeText = `${minuteOutput}:${secondOutput}`;
-//         }else {
-//             timeText = `${hourCalculated}:${minuteOutput}:${secondOutput}`;
-//         }
-//         let paceText = getCalculatedPaceFromSeconds(exportTrainingArray[i].timeInSeconds, exportTrainingArray[i].km);
-//         let moodText = exportTrainingArray[i].mood;
-//         let tagsText = exportTrainingArray[i].tags;
-//         let noteText = exportTrainingArray[i].note;
-        
-//         exportTrainingCSV += `${idText},${favoriteText},${dateText},${kmText},${timeText},${paceText},${moodText},${tagsText},${noteText}`;
-//         exportTrainingCSV += "\n";
-//     }
-
-//     let exportLinkCSVElement = document.getElementById("export-csv-link");
-
-//     const blobExel = new Blob([exportTrainingCSV], {
-//     type: 'text/txt;charset=utf-8;' 
-//     });
-
-//     const urlExel = URL.createObjectURL(blobExel);
-
-//     exportLinkCSVElement.href = urlExel;
-// }
-//document.getElementById("export-csv-link").addEventListener("click", exportTrainingCSV);

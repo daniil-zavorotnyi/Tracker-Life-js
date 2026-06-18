@@ -1,4 +1,7 @@
-import states from "./state"
+import states from "./state.js";
+import { normalizeSearch } from "./utils.js";
+import { getSort } from "./sort.js"
+import { renderApp } from "./render.js";
 
 export function setFilter(){
     states.filterStates.tags = document.getElementById("filter-tags").value;
@@ -29,7 +32,8 @@ export function filterEngine(){
             tagText.includes(search) ||
             String(item.mood).includes(search) ||
             item.date.toLowerCase().includes(search) ||
-            item.note.toLowerCase().includes(search);
+            item.note.toLowerCase().includes(search) || 
+            states.filterStates.search === ""
 
         const tagCheck =
             states.filterStates.tags === "all" ||
@@ -46,5 +50,5 @@ export function filterEngine(){
         return searchCheck && tagCheck && moodCheck && favoriteCheck;
     });    
 
-    return getSort(states.trackingRunArray, states.filterStates.sortType, states.filterStates.sortDirection);
+    return getSort(trackingRunArrayFiltred, states.filterStates.sortType, states.filterStates.sortDirection);
 }

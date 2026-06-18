@@ -1,4 +1,8 @@
 import states from "./state.js";
+import { saveToStorage } from "./storage.js";
+import { renderApp } from "./render.js";
+import { initEventListeners } from "./events.js";
+import { getCalculatedTime, getCalculatedPaceFromSeconds, getCalculatedPaceFromTime, getCalculatedTimeInSeconds } from "./utils.js"; 
  
 export function startEdit(id){
     states.editingId = id;
@@ -10,11 +14,12 @@ export function startEdit(id){
 
     const editData = getEditInputs();
     fillEditInputs(editData, training);
+    initEventListeners();
 }
 
 export function showEditForm(){
     const userInput = document.getElementById("user-input");
-    userInput.innerHTML = `<div id="user-input">
+    userInput.innerHTML = `<div id="add-training"">
                 <div id="add-training" class="div-center">
                     <p>Дата: <input type="date" id="edit-date"></p>
                     <p>
@@ -80,7 +85,7 @@ export function saveEdit(){
     const userInput = document.getElementById("user-input");
     const training = states.trackingRunArray.find(item => item.id === states.editingId);
     if (!training) return;
-
+    
     let dateEditInput = document.getElementById("edit-date");
     let kmEditInput = document.getElementById("edit-km");
     let moodEditInput = document.getElementById("edit-mood");
@@ -96,7 +101,7 @@ export function saveEdit(){
     let errorOutputDate = document.querySelectorAll("p.error");
     errorOutputDate.forEach(error => error.remove());
 
-    if(dateEditInput.value != '' && Number(kmEditInput.value) > 0 && tagsEditInput.value != '' && moodEditInput.value !== ""){
+    if(dateEditInput.value != '' && Number(kmEditInput.value) > 0 && tagsEditInput.value != ''){
         training.date = dateEditInput.value;
         training.km = Number(kmEditInput.value);
         training.mood = Number(moodEditInput.value);
@@ -105,7 +110,6 @@ export function saveEdit(){
         training.timeInSeconds = timeSecondsResult;
 
         saveToStorage();
-        renderApp();
         states.editingId = null;
 
         userInput.innerHTML = `<div id="add-training" class="div-center">
@@ -139,6 +143,8 @@ export function saveEdit(){
                     <p>Заметка: <input type="text" id="note" required placeholder="заметка"></p>
                     <button id="add-training-button">Добавить тренеровку</button>
                 </div>`;
+        initEventListeners();
+        renderApp();
     }else {
         let errorOutput = null;
         errorOutput = document.createElement("p");
@@ -161,9 +167,9 @@ export function cancelEdit(){
                     <p>Дата: <input type="date" id="date"></p>
                     <p>
                         Длительность: 
-                        <input type="text" id="duration-hour" oninput="calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output')" maxlength="3" style="width: 25px;" value="0" >:<input type="text" id="duration-minute" oninput="calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output')" maxlength="2" style="width: 15px;" value="0">:<input type="text" id="duration-second" oninput="calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output')" maxlength="2" style="width: 15px;" value="0"> (ччч : мм : сс)
+                        <input type="text" id="duration-hour" maxlength="3" style="width: 25px;" value="0" >:<input type="text" id="duration-minute" maxlength="2" style="width: 15px;" value="0">:<input type="text" id="duration-second" maxlength="2" style="width: 15px;" value="0"> (ччч : мм : сс)
                     </p>
-                    <p>Километраж: <input type="number" id="km" placeholder="км" oninput="calculatePace('duration-hour', 'duration-minute', 'duration-second', 'km', 'pace-output')"></p>
+                    <p>Километраж: <input type="number" id="km" placeholder="км"></p>
                     <p>Pace: <span id="pace-output"> - мин/км</span></p>
                     <p>
                         Настроение/Качество:
@@ -188,5 +194,7 @@ export function cancelEdit(){
                     <p>Заметка: <input type="text" id="note" required placeholder="заметка"></p>
                     <button id="add-training-button">Добавить тренеровку</button>
                 </div>`;
-    editingId = null;
+    initEventListeners();
+    renderApp();
+    states.editingId = null;
 }

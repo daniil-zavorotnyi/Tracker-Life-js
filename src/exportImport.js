@@ -1,3 +1,7 @@
+import states from "./state.js";
+import { renderApp } from "./render.js";
+import { saveToStorage } from "./storage.js";
+
 export function exportTrainingJSON(){
     let exportTrainingArray = JSON.stringify(states.trackingRunArray);
     let exportLinkJSONElement = document.getElementById("export-json-link");
@@ -12,6 +16,7 @@ export function exportTrainingJSON(){
 }
 
 export function importTrainingJSON(){
+    const importFile = document.getElementById("file-import");
     const file = importFile.files[0];
     const reader = new FileReader();
     let importFileOutput = null;

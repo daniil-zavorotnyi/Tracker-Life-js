@@ -1,3 +1,5 @@
+import { getCalculatedTime, getCalculatedPaceFromSeconds, getCalculatedPaceFromTime, getCalculatedTimeInSeconds } from "./utils.js"; 
+
 export function renderStats(data){
     const statisticTable = document.getElementById("statisticTable");
     const stats = calculateStats(data);
