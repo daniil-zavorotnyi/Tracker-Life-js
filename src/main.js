@@ -5,7 +5,8 @@ import { startEdit, saveEdit, cancelEdit } from "./edit.js";
 import { renderTable, renderHeader, renderRow } from "./table.js"; 
 import { normalizeSearch, calculatePace, getCalculatedPaceFromTime, getCalculatedPaceFromSeconds, getCalculatedTime, getCalculatedTimeInSeconds } from "./utils.js";
 import { setFilter, setSearch, filterEngine } from "./filters.js";
-import { renderStats, renderStatsHeader, renderStatsRow, calculateStats } from "./stats.js"
+import { renderStats, renderStatsHeader, renderStatsRow, calculateStats } from "./stats.js";
+import { addTraining, getTrainingData, addTrainingToArray, validateTraining, showError, resetInputs, deleteTraining } from "./stats.js";
 
 loadFromStorage();
 
@@ -46,101 +47,6 @@ function renderApp(){
     renderTable(data);
     renderStats(data);
     renderCharts(data);
-}
-
-function addTraining(){  
-    let data = getTrainingData();
-    let error = validateTraining(data);
-
-    if(error){
-        showError(error);
-        return;
-    }
-
-    addTrainingToArray(data);
-    saveToStorage();
-    renderApp();
-    resetInputs();
-}
-
-function getTrainingData(){
-    let date = document.getElementById("date").value;
-    let km = Number(document.getElementById("km").value);
-    let mood = Number(document.getElementById("mood").value);
-    let note = document.getElementById("note").value;
-    let tags = document.getElementById("tags").value;
-
-    let durationHour = Number(document.getElementById("duration-hour").value);
-    let durationMinute = Number(document.getElementById("duration-minute").value);
-    let durationSecond = Number(document.getElementById("duration-second").value);
-
-    let timeInSeconds = getCalculatedTimeInSeconds(durationHour, durationMinute, durationSecond);
-
-    return {
-        date,
-        km,
-        mood,
-        note, 
-        tags, 
-        timeInSeconds
-    }
-}
-
-function addTrainingToArray(data){
-    states.trackingRunArray.push(
-        {
-            id: Date.now(),
-            ...data,
-            favorite: false
-        }
-    );
-
-    states.trackingRunArray.sort((a, b) => 
-        new Date(a.date) - new Date(b.date)
-    );
-}
-
-function validateTraining(data){
-    if(data.date == ''){  
-        return " Error: Выбери дату!";
-    }
-    if(data.timeInSeconds <= 0){
-        return " Error: Впишы время";
-    }
-    if(data.km <= 0 ||  !data.km){
-        return" Error: Впишы км больше 0!";
-    }
-    
-    return null;
-}
-
-function showError(message){
-    const errorDiv = document.getElementById("error");
-
-    const errorOutput = document.createElement("p");
-    errorOutput.classList.add("error"); 
-    errorOutput.textContent = message;
-
-    errorDiv.innerHTML = "";
-    errorDiv.appendChild(errorOutput);
-}
-
-function resetInputs(){
-    document.getElementById("date").value = '';
-    document.getElementById("km").value = '';
-    document.getElementById("mood").value = 1;
-    document.getElementById("note").value = '';
-    document.getElementById("duration-hour").value = 0;
-    document.getElementById("duration-minute").value = 0;
-    document.getElementById("duration-second").value = 0;
-}
-
-function deleteTraining(id){
-    let newArray = states.trackingRunArray.filter((item) => item.id !== id);
-    states.trackingRunArray.length = 0;
-    states.trackingRunArray.push(...newArray)
-    saveToStorage();
-    renderApp();
 }
 
 function setSort(type){
@@ -210,10 +116,6 @@ function getSort(trackingRunArrayFiltred, sortType, sortDirection){
 
     return trackingRunArrayFiltred;
 }
-
-// const runSearchIndex = Object.entries(states.typeOfRun).flatMap(
-//     ([key, value]) => [key, value.toLowerCase()]
-// );
 
 function toggleFavorite(toggleId) {
     const favoriteObj = states.trackingRunArray.find(item => item.id === toggleId);
